@@ -163,3 +163,10 @@ ts           = created_at in UTC as YYYY-MM-DDTHH:MM:SS.ffffffZ (exactly 6 fract
   - unpublish hides project + entries from anon; republish keeps the same slug
   - Test project "Public page check" (2 entries) left private in preview.
 - `/p/<slug>` and `/p/<bad>` both serve the page (200); the "not available" message is rendered client-side.
+
+## Print fix (2026-12-08, reported by Cody)
+- Bug: printing `/p/<slug>` left page 1 blank after the "Timeline" heading and ran 11 pages, because `.entry`/`.comparison` had `break-inside: avoid` and the comparison printed both full texts side by side.
+- Fix: long blocks (timeline entries, diffs, comparison, first entry) may break across pages; only small items stay whole (summary box, entry headings, single diff lines, hash-table rows); headings `break-after: avoid`; body is `display: block` in print. The comparison prints as one highlighted line diff with unchanged lines collapsed ("⋯ N unchanged lines") instead of two columns; entry #1's full text prints in two columns; diff text 8.5pt.
+- `aws amplifygen3 deploy` (preview) → succeeded in 45s, no new migrations.
+- Check: headless Microsoft Edge `--print-to-pdf` of the seeded demo `https://preview-ps5e--humainhand.amplify.app/p/a2bb4087f1d8` → **4 pages** (was 11); every page has content (decompressed content streams 96 KB / 84 KB / 115 KB / 46 KB, so page 1 is not blank). The page images were not viewed (no PDF renderer on this machine).
+- Seed on preview: Cody ran `node scripts/seed-ride-of-your-life.ts --env preview`; published demo slug `a2bb4087f1d8`.

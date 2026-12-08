@@ -6,7 +6,7 @@ Built for the AWS **"Amplify Your Ideas"** hackathon: **#personal-expression**
 
 **Live URL:** https://humainhand.amplify.app (preview: https://preview-ps5e--humainhand.amplify.app)
 
-**Demo proof page, _Ride of Your Life_:** _link coming after seeding_
+**Demo proof page, _Ride of Your Life_:** preview: https://preview-ps5e--humainhand.amplify.app/p/a2bb4087f1d8 (production link after production seeding)
 
 ## Features
 
