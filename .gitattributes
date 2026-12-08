@@ -1,0 +1,2 @@
+# Keep migration bytes identical on every machine (Amplify checks each applied file's sha256).
+migrations/*.sql text eol=lf
