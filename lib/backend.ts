@@ -21,6 +21,23 @@ export function backend() {
   return client;
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+let anonClient: ReturnType<typeof createClient<any>> | undefined;
+
+/**
+ * A signed-out client for public proof pages: its session lives only in memory and starts
+ * empty, so it always reads as `anon`, even when the visitor is signed in in this browser.
+ */
+export function publicBackend() {
+  if (!anonClient) {
+    const url = process.env.AMPLIFY_BACKEND_URL!;
+    const key = process.env.AMPLIFY_BACKEND_PUBLISHABLE_KEY!;
+    if (!url || !key) throw new Error("The app isn't connected to its backend.");
+    anonClient = createClient(url, key, { auth: { sessionStore: "memory", storageKey: "humainhand-public" } });
+  }
+  return anonClient;
+}
+
 type ErrLike = { code?: string; message?: string; status?: number } | null | undefined;
 
 /** Turn SDK errors into a plain sentence for the page. */
