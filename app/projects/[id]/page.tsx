@@ -3,20 +3,21 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import { FrameLinks, ToolTag } from "@/components/FrameLinks";
 import { Header } from "@/components/Header";
-import { Hash, formatUtc } from "@/components/Hash";
+import { Hash } from "@/components/Hash";
+import { QuickLog, ENTRY_COLS, type LoggedEntry } from "@/components/QuickLog";
 import { SourceBadge } from "@/components/SourceBadge";
-import { Timeline, type TimelineEntry } from "@/components/Timeline";
+import { Timeline } from "@/components/Timeline";
+import { VerifyBadge } from "@/components/VerifyBadge";
 import { VerifyChain } from "@/components/VerifyChain";
 import { backend, friendlyError } from "@/lib/backend";
 import type { ChainEntry } from "@/lib/chain";
-import { ENTRY_TYPES, SOURCE_LABELS, entryTypeLabel } from "@/lib/labels";
+import { entryTypeLabel } from "@/lib/labels";
+import { formatPT, formatUtc, sinceLabel } from "@/lib/time";
 import { useSession } from "@/lib/useSession";
 
 type Project = { id: string; title: string; created_at: string; is_public: boolean; public_slug: string | null };
-type Entry = TimelineEntry & { id: string };
-
-const ENTRY_COLS = "id, seq, entry_type, source_label, content, note, created_at, content_hash, prev_hash, chain_hash";
 
 function PublishControls({ project, onChange }: { project: Project; onChange: (p: Project) => void }) {
   const [busy, setBusy] = useState(false);
@@ -116,16 +117,10 @@ export default function ProjectPage() {
   const router = useRouter();
   const session = useSession();
   const [project, setProject] = useState<Project | null>(null);
-  const [entries, setEntries] = useState<Entry[] | null>(null);
+  const [entries, setEntries] = useState<LoggedEntry[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [tab, setTab] = useState<"entries" | "timeline">("entries");
-
-  const [entryType, setEntryType] = useState<string>("lyric_draft");
-  const [source, setSource] = useState<string>("human");
-  const [content, setContent] = useState("");
-  const [note, setNote] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
+  const [checkKey, setCheckKey] = useState(0);
 
   const load = useCallback(async () => {
     const db = backend();
@@ -137,7 +132,7 @@ export default function ProjectPage() {
     if (!p.data) return setLoadError("Project not found, or it isn't yours.");
     if (e.error) return setLoadError(friendlyError(e.error, "Couldn't load the entries."));
     setProject(p.data as Project);
-    setEntries(e.data as Entry[]);
+    setEntries(e.data as LoggedEntry[]);
   }, [id]);
 
   const loadChain = useCallback(async (): Promise<ChainEntry[]> => {
@@ -148,7 +143,9 @@ export default function ProjectPage() {
       .order("seq", { ascending: true });
     if (error) throw new Error(friendlyError(error, "Couldn't load the entries."));
     return data as ChainEntry[];
-  }, [id]);
+    // checkKey: re-run the badge after each new entry
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, checkKey]);
 
   useEffect(() => {
     if (session.status === "signed-out") router.replace("/signin");
@@ -157,23 +154,6 @@ export default function ProjectPage() {
     if (session.status === "signed-in") load();
   }, [session.status, router, load]);
 
-  async function addEntry(e: React.FormEvent) {
-    e.preventDefault();
-    if (!content.trim()) return;
-    setBusy(true);
-    setFormError(null);
-    const { data, error } = await backend()
-      .from("entries")
-      .insert({ project_id: id, entry_type: entryType, source_label: source, content, note: note.trim() || null })
-      .select(ENTRY_COLS)
-      .single();
-    setBusy(false);
-    if (error) return setFormError(friendlyError(error, "Couldn't add the entry."));
-    setEntries((prev) => [...(prev ?? []), data as Entry]);
-    setContent("");
-    setNote("");
-  }
-
   if (session.status === "loading" || session.status === "signed-out") {
     return <p className="p-8 text-center opacity-60">Checking sign-in…</p>;
   }
@@ -181,8 +161,6 @@ export default function ProjectPage() {
     return <p className="p-8 text-center text-red-600">Couldn&apos;t check sign-in: {session.message}</p>;
   }
 
-  const field =
-    "w-full rounded-md border border-black/20 bg-transparent px-3 py-2 outline-none focus:border-black/60 dark:border-white/25 dark:focus:border-white/60";
   const tabBtn = (t: "entries" | "timeline", label: string) => (
     <button
       type="button"
@@ -196,7 +174,7 @@ export default function ProjectPage() {
   return (
     <>
       <Header email={session.user.email} />
-      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8">
+      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6">
         <Link href="/projects" className="text-sm opacity-70 hover:underline">
           ← All projects
         </Link>
@@ -210,15 +188,24 @@ export default function ProjectPage() {
         ) : (
           <>
             <h1 className="mt-2 mb-1 text-2xl font-semibold break-words">{project.title}</h1>
-            <p className="mb-6 text-sm opacity-60">
+            <p className="mb-4 text-sm opacity-60">
               {entries.length} {entries.length === 1 ? "entry" : "entries"} · append-only, hash-chained
+              {entries.length > 0 && <> · last logged {formatPT(entries[entries.length - 1].created_at)}</>}
             </p>
 
-            <PublishControls project={project} onChange={setProject} />
+            <QuickLog
+              projectId={project.id}
+              onLogged={(row) => {
+                setEntries((prev) => [...(prev ?? []), row]);
+                setCheckKey((k) => k + 1);
+              }}
+            />
 
-            <div className="mb-6">
-              <VerifyChain load={loadChain} />
+            <div className="mb-6 flex flex-wrap items-center gap-3">
+              <VerifyBadge load={loadChain} />
             </div>
+
+            <PublishControls project={project} onChange={setProject} />
 
             <div className="mb-6 flex gap-2 border-b border-black/10 dark:border-white/15">
               {tabBtn("entries", "Entries")}
@@ -228,89 +215,37 @@ export default function ProjectPage() {
             {tab === "timeline" ? (
               <Timeline entries={entries} />
             ) : (
-              <>
-                <section className="mb-10 space-y-6">
-                  {entries.length === 0 && <p className="opacity-60">No entries yet. Add your first one below.</p>}
-                  {entries.map((en) => (
-                    <article key={en.id} className="rounded-md border border-black/10 p-4 dark:border-white/15">
-                      <div className="mb-2 flex flex-wrap items-center gap-2 text-sm">
-                        <span className="font-mono font-semibold">#{en.seq}</span>
-                        <span className="rounded bg-black/5 px-2 py-0.5 dark:bg-white/10">{entryTypeLabel(en.entry_type)}</span>
-                        <SourceBadge value={en.source_label} />
-                      </div>
-                      <p className="whitespace-pre-wrap break-words">{en.content}</p>
-                      {en.note && <p className="mt-2 text-sm italic opacity-75 whitespace-pre-wrap">Note: {en.note}</p>}
-                      <div className="mt-3 space-y-1 border-t border-black/10 pt-3 text-xs dark:border-white/15">
-                        <div>
-                          <span className="opacity-60">Logged </span>
-                          <span className="font-mono">{formatUtc(en.created_at)}</span>
-                          <span className="opacity-60"> · local {new Date(en.created_at).toLocaleString()}</span>
-                        </div>
-                        <div><Hash label="content" value={en.content_hash} /></div>
-                        <div><Hash label="chain" value={en.chain_hash} /></div>
-                      </div>
-                    </article>
-                  ))}
-                </section>
-
-                <section className="rounded-md border border-black/10 p-4 dark:border-white/15">
-                  <h2 className="mb-4 text-lg font-medium">Add an entry</h2>
-                  <form onSubmit={addEntry} className="flex flex-col gap-4">
-                    <label className="flex flex-col gap-1 text-sm">
-                      Entry type
-                      <select value={entryType} onChange={(e) => setEntryType(e.target.value)} className={field}>
-                        {ENTRY_TYPES.map((t) => (
-                          <option key={t.value} value={t.value} className="text-black">
-                            {t.label}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <fieldset className="flex flex-col gap-1 text-sm">
-                      <legend className="mb-1">Source</legend>
-                      <div className="flex flex-col gap-1 sm:flex-row sm:gap-4">
-                        {SOURCE_LABELS.map((s) => (
-                          <label key={s.value} className="flex items-center gap-2">
-                            <input type="radio" name="source" value={s.value} checked={source === s.value} onChange={() => setSource(s.value)} />
-                            {s.label}
-                          </label>
-                        ))}
-                      </div>
-                    </fieldset>
-                    <label className="flex flex-col gap-1 text-sm">
-                      Content
-                      <textarea
-                        value={content}
-                        onChange={(e) => setContent(e.target.value)}
-                        required
-                        rows={8}
-                        placeholder="Lyrics, a prompt, an edit description…"
-                        className={`${field} font-mono`}
-                      />
-                    </label>
-                    <label className="flex flex-col gap-1 text-sm">
-                      Note (optional)
-                      <input
-                        value={note}
-                        onChange={(e) => setNote(e.target.value)}
-                        maxLength={2000}
-                        placeholder="e.g. rewrote chorus to add personal story"
-                        className={field}
-                      />
-                    </label>
-                    {formError && (
-                      <p role="alert" className="rounded-md bg-red-500/10 px-3 py-2 text-sm text-red-700 dark:text-red-300">
-                        {formError}
-                      </p>
-                    )}
-                    <button type="submit" disabled={busy} className="self-start rounded-md bg-foreground px-4 py-2 font-medium text-background disabled:opacity-50">
-                      {busy ? "Logging…" : "Log entry"}
-                    </button>
-                    <p className="text-xs opacity-60">Entries can&apos;t be edited or deleted. The server sets the timestamp and hashes.</p>
-                  </form>
-                </section>
-              </>
+              <section className="mb-10 space-y-6">
+                {entries.length === 0 && <p className="opacity-60">No entries yet. Tap “+ Log a step” to add the first one.</p>}
+                {entries.map((en, i) => (
+                  <article key={en.id} className="rounded-md border border-black/10 p-4 dark:border-white/15">
+                    <div className="mb-1 flex flex-wrap items-center gap-2 text-sm">
+                      <span className="font-mono font-semibold">#{en.seq}</span>
+                      <span className="rounded bg-black/5 px-2 py-0.5 font-medium dark:bg-white/10">{entryTypeLabel(en.entry_type)}</span>
+                      <SourceBadge value={en.source_label} />
+                      <ToolTag tool={en.tool} />
+                    </div>
+                    <p className="mb-2 text-xs opacity-80">
+                      <time dateTime={en.created_at} title={formatUtc(en.created_at)}>
+                        {formatPT(en.created_at)}
+                      </time>
+                      {i > 0 && <span> · {sinceLabel(entries[i - 1].created_at, en.created_at)} since #{entries[i - 1].seq}</span>}
+                    </p>
+                    <p className="whitespace-pre-wrap break-words">{en.content}</p>
+                    {en.note && <p className="mt-2 text-sm italic opacity-75 whitespace-pre-wrap">Note: {en.note}</p>}
+                    <FrameLinks value={en.frame_links} />
+                    <div className="mt-3 space-y-1 border-t border-black/10 pt-3 text-xs dark:border-white/15">
+                      <div><Hash label="content" value={en.content_hash} /></div>
+                      <div><Hash label="chain" value={en.chain_hash} /></div>
+                    </div>
+                  </article>
+                ))}
+              </section>
             )}
+
+            <div className="mt-8 print:hidden">
+              <VerifyChain load={loadChain} label="Check again" />
+            </div>
           </>
         )}
       </main>
