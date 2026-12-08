@@ -102,8 +102,8 @@ PASS  signed-out visitor reads nothing  (42501)
 - `aws amplifygen3 deploy -e production` → deployment `0xep38at0k` succeeded in 1m 00s; production has its own empty database ("production" branch); 1 migration applied.
 - Visit: **https://humainhand.amplify.app**. `/health` 200, site 200, CORS preflight from `https://humainhand.amplify.app` allowed. Access control off (public, for judges).
 
-### 10. GitHub connection (pending Cody)
-- `aws amplifygen3 app edit --git https://github.com/Mutilation/humainhand --git-branch main` → "GitHub account 'Mutilation' is not connected to Amplify." The CLI printed the console link for installing the AWS Amplify Gen 3 GitHub App: https://us-east-2.console.aws.amazon.com/amplifygen3/create?provider=github&region=us-east-2&source=git. Cody installs it in the browser, then the same command is run again (`references/core-git.md`, "Git connection").
+### 10. GitHub connection
+- `aws amplifygen3 app edit --git https://github.com/Mutilation/humainhand --git-branch main` → "GitHub account 'Mutilation' is not connected to Amplify." The CLI printed the console link for installing the AWS Amplify Gen 3 GitHub App: https://us-east-2.console.aws.amazon.com/amplifygen3/create?provider=github&region=us-east-2&source=git. Cody installed it in the browser; the same command was run again and succeeded: production tracks `main`, preview every other branch (`references/core-git.md`, "Git connection").
 - `git push origin main` needs Cody's GitHub sign-in (the agent shell can't prompt). Once connected, every push to `main` deploys production; other branches deploy to preview.
 
 ## Cost notes
