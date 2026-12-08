@@ -179,3 +179,40 @@ ts           = created_at in UTC as YYYY-MM-DDTHH:MM:SS.ffffffZ (exactly 6 fract
 
 ## Cost note (Phase 2)
 Still only the Amplify Basic-plan app and its backend. No S3, Lambda, domains, Bedrock or other billable services. Builds this phase: 2 preview (CLI), 1 production (git push).
+
+---
+
+# Phase 3 (2026-12-08): video entries, auto-verify, quick logging, clear time
+
+Skill files used: `SKILL.md`, `references/backend-environments.md` (each git branch's deployments get their own database), `references/core-env.md` / `core-git.md` (branch tracking), `references/backend-migrations-create.md` (never edit an applied migration), `references/backend-auth-grants-rls.md` + `backend-auth-policies.md` (column grants, `security_invoker` views), `references/deployment-deploy.md`, `references/backend-deploy.md`.
+
+## Start-of-phase check
+- Folder OK, on `main`; unpushed: `f3cb6b3` only. Work done on branch **`phase-3`**.
+- Branch → environment (`aws amplifygen3 env get --env preview|production`): **production ← `main`** (push deploys, auto-promote); **preview ← every other branch** (`*, !main`; push + same-repo PR deploys, auto-promote).
+- All five entry types were already selectable in the UI. Production, preview and the demo proof page returned 200.
+- **Spec difference (Cody chose it):** preview testing used `aws amplifygen3 deploy` (CLI upload of the `phase-3` working tree) instead of pushing `phase-3`. Per `backend-environments.md`, a pushed git branch gets its own new, empty preview database, so the preview URL would have lost the Ride of Your Life demo and test data. The CLI deploy uses the existing `source-upload` preview database. `phase-3` was not pushed.
+
+## Migrations
+- `20261208230143_entry_tool_and_frame_links.sql`: `entries.tool text` (1–40 chars) and `entries.frame_links text` (up to 3 newline-separated `https://` URLs), both nullable; `grant select (tool, frame_links)` to `anon` (column-level, rows still limited by the Phase 2 RLS policy to published projects); `public_entries` view recreated with the two columns at the end (`security_invoker = true`).
+- `20261208230700_fix_frame_links_check.sql`: the first check used a regex bound `{1,492}`; PostgreSQL caps bounds at 255, so inserts with frame links failed on preview (`2201B invalid repetition count(s)`). New migration drops and re-adds `entries_frame_links_check` as `{1,250}{0,242}` (same 500-char-per-link rule). The applied migration was not edited.
+- **Hash recipe unchanged.** `tool` and `frame_links` are not hashed. **Frame links are append-only but not covered by the hash.** The UI says so too ("logged once, not part of the hash").
+- **Spec difference:** the spec says "no new grants to anon on base tables". A `security_invoker` view reads base columns as the caller, so anon needs column `select` on `tool` and `frame_links` (the same pattern as Phase 2). No `owner_id`, no writes, RLS unchanged. SECURITY DEFINER views were not used (skill: never to work around access).
+
+## App changes
+- Video prompt / video edit entries with type labels, optional "Tool used" tag, frame links as lazy thumbnails (`loading="lazy"`, `referrerpolicy="no-referrer"`, max 240 px, text "Frame link n" fallback on error; URLs as text in print). Client validation (https only, ≤3, ≤500 chars) plus the database check.
+- Diffs only between entries of the same kind: lyric draft ↔ lyric revision diff; a video prompt, a video edit and a note are each their own kind, else "Different kind of entry from #n, no diff." **Spec difference:** the spec groups prompt + edit as "video"; prompt → edit still produced a wall of red/green in testing, so they are separate kinds. "AI starting draft → final" and human edit share use lyric entries only.
+- Auto-verify badge (`components/VerifyBadge.tsx`, same `lib/chain.ts` verifier) above the summary on `/p/[slug]` and on the project page: "Checking chain…", "✅ Verified: chain intact (n entries) · checked in your browser", "❌ Chain broken at entry #k", neutral "⚠️ Couldn't check the chain right now". Print: final state; if still checking, prints "open <share URL> to verify". "Check again" button below the hash table.
+- "+ Log a step" (sticky on mobile): one big textarea (autofocus), big tap targets for type and source (last used remembered per project in this browser), "More" for note / tool / frame links, Save or Ctrl/⌘+Enter, confirmation "Logged as entry #n at <PT time> · chain <12 chars>", text kept on failure. It replaces the old bottom form.
+- Dates: every entry shows "Dec 10, 2026 · 3:42 PM PT" (UTC on hover and in the hash table), "+x since #n", day headings "Day N · Thu Dec 10, 2026" (PT calendar days). Summary time span: "under 1 minute" / "18 minutes" / "4 hours, 12 minutes" / "3 days, 5 hours" / "1 entry", plus first/last logged. Project list: entry count and "last logged", most recent first.
+
+## Commands and tests
+- `npm run build` ✓, `eslint` ✓ (app lint; the Amplify `db lint` still needs Docker/psql: not run), `npm test` **9/9** (chain tamper test still passes; new tests for span/since labels, PT formatting, frame-link validation).
+- `aws amplifygen3 local migration create --description "entry tool and frame links"` and `... "fix frame links check"`.
+- `aws amplifygen3 deploy` (preview) ×3: migration 1 applied; fix migration applied; diff-kind fix (no migration). All succeeded.
+- `node scripts/check-phase3.mjs` on preview, one throwaway user (deleted afterwards with `aws amplifygen3 backend user delete --env preview --email <test email> --yes`): **14/14 pass**: video_prompt with tool + frame link, video_edit with tool + note, seq 1..5; database rejects `data:` frame link (23514), 4 links (23514), 41-char tool (23514), `javascript:` link (refused by the managed firewall, `REQUEST_BLOCKED`, before the database); tool can't be updated (42501); 5-entry mixed chain verifies with the unchanged recipe; anon can't read tool/frame_links of a private project; anon sees them via `public_entries` once published; no `owner_id`; Ride of Your Life (preview) still verifies.
+- Test writes (preview only): project "Phase 3 check" (5 entries, made-up frame link `https://frames.invalid/humainhand-test/frame-1.png`), plus 2 entries in an earlier "Phase 3 check" project from the run that hit the regex bug. Both left **private**.
+- Browser check with headless Microsoft Edge (signed out): `/p/<test slug>` desktop screenshot shows the badge (verified, 5 entries), PT dates, "+1 min since #4", day heading, tool tags, the frame-link text fallback, and "no diff" between prompt, edit and note. Print to PDF: test project 3 pages, Ride of Your Life (preview) **4 pages**, no blank pages. Headless Edge can't lay out narrower than 496 px, so the phone layout check is Cody's.
+- Not checked by me: the signed-in project page and the "+ Log a step" form in a browser (needs a signed-in session).
+
+## Cost note (Phase 3)
+Still only the Amplify Basic-plan app and backend. No S3 (frame images are links to images hosted elsewhere), Lambda, domains or other billable services. Builds this phase: 3 preview (CLI).

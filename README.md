@@ -15,6 +15,10 @@ Built for the AWS **"Amplify Your Ideas"** hackathon: **#personal-expression**
 - **Verify chain in the browser:** every hash recomputed with Web Crypto ([`lib/chain.ts`](lib/chain.ts))
 - **Public read-only proof pages** at `/p/<slug>`: timeline, hash table, human edit share summary, verify button
 - **Print / PDF:** a clean print stylesheet; use the browser's "Save as PDF"
+- **Video prompt and edit entries** with an optional "Tool used" tag and up to 3 frame links (https image links shown as thumbnails; append-only but not part of the hash)
+- **Auto-verify badge** on proof pages: the chain is checked in your browser as the page loads
+- **Quick "Log a step"**: paste, tap a type and a source, save, in seconds on phone or desktop
+- **Clear dates and time span:** every entry in Pacific Time, "+2 days 4 h" since the previous entry, day-by-day grouping
 
 ## Stack
 
