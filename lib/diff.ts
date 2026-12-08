@@ -93,10 +93,14 @@ export function humanEditShare(aiDraft: string, final: string): EditShare {
   return { aiWords, added, removed, share: denom ? (added + removed) / denom : 0 };
 }
 
-/** Entry kinds: diffs only run between entries of the same kind. */
-export function typeGroup(entryType: string): "lyric" | "video" | "note" {
+/**
+ * Entry kinds: diffs only run between entries of the same kind. Lyric drafts and revisions
+ * are one kind; a video prompt, a video edit and a note are each their own kind (a prompt
+ * followed by edit notes is not a revision of it, so a diff would be a wall of red and green).
+ */
+export function typeGroup(entryType: string): "lyric" | "video_prompt" | "video_edit" | "note" {
   if (entryType === "lyric_draft" || entryType === "lyric_revision") return "lyric";
-  if (entryType === "video_prompt" || entryType === "video_edit") return "video";
+  if (entryType === "video_prompt" || entryType === "video_edit") return entryType;
   return "note";
 }
 
