@@ -170,3 +170,12 @@ ts           = created_at in UTC as YYYY-MM-DDTHH:MM:SS.ffffffZ (exactly 6 fract
 - `aws amplifygen3 deploy` (preview) → succeeded in 45s, no new migrations.
 - Check: headless Microsoft Edge `--print-to-pdf` of the seeded demo `https://preview-ps5e--humainhand.amplify.app/p/a2bb4087f1d8` → **4 pages** (was 11); every page has content (decompressed content streams 96 KB / 84 KB / 115 KB / 46 KB, so page 1 is not blank). The page images were not viewed (no PDF renderer on this machine).
 - Seed on preview: Cody ran `node scripts/seed-ride-of-your-life.ts --env preview`; published demo slug `a2bb4087f1d8`.
+
+## Production (2026-12-08)
+- Cody approved the push: `git push origin main` (`34fa44d..4a2957b`). GitHub is connected, so the push deployed production: deployment `rpqm28lmy7` succeeded, migration `20261208221459_public_proof_pages` applied (watched with `aws amplifygen3 deployment get --id rpqm28lmy7 -e production --watch`; `references/core-git.md`, `references/deployment-deploy.md`).
+- Checks: `/`, `/signin`, `/p/<slug>` 200; CORS preflight from `https://humainhand.amplify.app` allowed; anon `select owner_id` on `projects` refused (401); `aws amplifygen3 access-control get` → no identity provider, so the site is public.
+- Seed: Cody ran `node scripts/seed-ride-of-your-life.ts --env production` with his own account → **https://humainhand.amplify.app/p/8bcf353b434e**.
+- Verified signed out (publishable key only) through `public_projects` / `public_entries`: 2 entries (#1 `ai_starting_point` 2026-12-08T22:48:47.555697Z, #2 `human` 2026-12-08T22:48:47.653093Z), `verifyChain` from `lib/chain.ts` → ok, content identical to `scripts/seed-data/ride-of-your-life.json`, human edit share 9.2%.
+
+## Cost note (Phase 2)
+Still only the Amplify Basic-plan app and its backend. No S3, Lambda, domains, Bedrock or other billable services. Builds this phase: 2 preview (CLI), 1 production (git push).
