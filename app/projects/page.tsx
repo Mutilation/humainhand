@@ -5,9 +5,10 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { Header } from "@/components/Header";
 import { backend, friendlyError } from "@/lib/backend";
+import { formatPT } from "@/lib/time";
 import { useSession } from "@/lib/useSession";
 
-type Project = { id: string; title: string; created_at: string };
+type Project = { id: string; title: string; created_at: string; entryCount?: number; lastLogged?: string | null };
 
 export default function ProjectsPage() {
   const router = useRouter();
@@ -18,12 +19,27 @@ export default function ProjectsPage() {
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    const { data, error } = await backend()
-      .from("projects")
-      .select("id, title, created_at")
-      .order("created_at", { ascending: false });
-    if (error) setError(friendlyError(error, "Couldn't load your projects."));
-    else setProjects(data as Project[]);
+    const db = backend();
+    const [p, e] = await Promise.all([
+      db.from("projects").select("id, title, created_at").order("created_at", { ascending: false }),
+      db.from("entries").select("project_id, created_at"),
+    ]);
+    if (p.error) return setError(friendlyError(p.error, "Couldn't load your projects."));
+    const stats = new Map<string, { count: number; last: string }>();
+    for (const row of (e.data ?? []) as { project_id: string; created_at: string }[]) {
+      const s = stats.get(row.project_id) ?? { count: 0, last: row.created_at };
+      s.count++;
+      if (row.created_at > s.last) s.last = row.created_at;
+      stats.set(row.project_id, s);
+    }
+    const list = (p.data as Project[]).map((pr) => ({
+      ...pr,
+      entryCount: stats.get(pr.id)?.count ?? 0,
+      lastLogged: stats.get(pr.id)?.last ?? null,
+    }));
+    // Most recently logged first, so the song in progress is at the top.
+    list.sort((a, b) => (b.lastLogged ?? b.created_at).localeCompare(a.lastLogged ?? a.created_at));
+    setProjects(list);
   }, []);
 
   useEffect(() => {
@@ -95,7 +111,12 @@ export default function ProjectsPage() {
               <li key={p.id}>
                 <Link href={`/projects/${p.id}`} className="flex items-center justify-between gap-4 px-4 py-3 hover:bg-black/5 dark:hover:bg-white/5">
                   <span className="font-medium">{p.title}</span>
-                  <span className="shrink-0 text-xs opacity-60">{new Date(p.created_at).toLocaleDateString()}</span>
+                  <span className="shrink-0 text-right text-xs opacity-70">
+                    {p.entryCount ?? 0} {p.entryCount === 1 ? "entry" : "entries"}
+                    <br className="sm:hidden" />
+                    <span className="hidden sm:inline"> · </span>
+                    {p.lastLogged ? `last logged ${formatPT(p.lastLogged)}` : "nothing logged yet"}
+                  </span>
                 </Link>
               </li>
             ))}

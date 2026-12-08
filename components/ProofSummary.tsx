@@ -1,27 +1,18 @@
 import { SourceBadge } from "@/components/SourceBadge";
 import { humanEditShare, pickComparison } from "@/lib/diff";
+import { formatPT, spanLabel } from "@/lib/time";
 
-type E = { seq: number; source_label: string; content: string; created_at: string };
-
-function span(fromIso: string, toIso: string) {
-  const ms = Math.max(0, new Date(toIso).getTime() - new Date(fromIso).getTime());
-  const s = Math.round(ms / 1000);
-  if (s < 60) return `${s} second${s === 1 ? "" : "s"}`;
-  const m = Math.round(s / 60);
-  if (m < 60) return `${m} minute${m === 1 ? "" : "s"}`;
-  const h = Math.round(m / 60);
-  if (h < 48) return `${h} hour${h === 1 ? "" : "s"}`;
-  const d = Math.round(h / 24);
-  return `${d} days`;
-}
+type E = { seq: number; source_label: string; content: string; created_at: string; entry_type?: string };
 
 export function ProofSummary({ entries }: { entries: E[] }) {
   if (entries.length === 0) return null;
   const sorted = [...entries].sort((a, b) => a.seq - b.seq);
-  const { start, startLabel, final } = pickComparison(sorted);
+  const { start, startLabel, final, pool } = pickComparison(sorted);
   const share = humanEditShare(start.content, final.content);
   const count = (v: string) => sorted.filter((e) => e.source_label === v).length;
-  const showShare = sorted.length > 1 && start.seq !== final.seq;
+  const showShare = pool.length > 1 && start.seq !== final.seq;
+  const first = sorted[0];
+  const last = sorted[sorted.length - 1];
 
   return (
     <section className="summary mb-8 grid gap-4 rounded-lg border border-black/10 p-4 sm:grid-cols-2 dark:border-white/15">
@@ -47,9 +38,12 @@ export function ProofSummary({ entries }: { entries: E[] }) {
             </li>
           ))}
         </ul>
-        <p className="opacity-80">
-          Time span: {span(sorted[0].created_at, sorted[sorted.length - 1].created_at)} (first to last logged entry)
+        <p>
+          <span className="opacity-70">Time span: </span>
+          <span className="font-medium">{sorted.length === 1 ? "1 entry" : spanLabel(first.created_at, last.created_at)}</span>
         </p>
+        <p className="text-xs opacity-80">First logged {formatPT(first.created_at)}</p>
+        {sorted.length > 1 && <p className="text-xs opacity-80">Last logged {formatPT(last.created_at)}</p>}
       </div>
     </section>
   );
