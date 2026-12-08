@@ -101,3 +101,14 @@ PASS  signed-out visitor reads nothing  (42501)
 ### 9. Deploy to production (Cody said yes), 2026-12-08
 - `aws amplifygen3 deploy -e production` → deployment `0xep38at0k` succeeded in 1m 00s; production has its own empty database ("production" branch); 1 migration applied.
 - Visit: **https://humainhand.amplify.app**. `/health` 200, site 200, CORS preflight from `https://humainhand.amplify.app` allowed. Access control off (public, for judges).
+
+### 10. GitHub connection (pending Cody)
+- `aws amplifygen3 app edit --git https://github.com/Mutilation/humainhand --git-branch main` → "GitHub account 'Mutilation' is not connected to Amplify." The CLI printed the console link for installing the AWS Amplify Gen 3 GitHub App: https://us-east-2.console.aws.amazon.com/amplifygen3/create?provider=github&region=us-east-2&source=git. Cody installs it in the browser, then the same command is run again (`references/core-git.md`, "Git connection").
+- `git push origin main` needs Cody's GitHub sign-in (the agent shell can't prompt). Once connected, every push to `main` deploys production; other branches deploy to preview.
+
+## Cost notes
+- Resources created: the Amplify Gen 3 app `humainhand` (us-east-2), its backend (managed PostgreSQL + auth) with two database branches (`source-upload` for preview CLI deploys, `production`), and the IAM roles `aws amplifygen3 deploy` creates for the app. That's all.
+- Not created: no S3 buckets or integrations, Lambda, Route 53, custom domains, Bedrock, CloudWatch log exports, Secrets Manager entries, Web ACLs or access-control identity providers. Only text is stored in the database.
+- Plan: the CLI has no command that shows the plan (`references/backend-deploy.md`), so the Basic ($0) plan has to be confirmed in the Amplify console. Nothing was upgraded and no overages were turned on.
+- Deploys so far: 2 (1 preview, 1 production).
+- On the free plan, a backend unused for 7 days is paused (data kept). If judges report errors after a quiet week: `aws amplifygen3 backend resume --app humainhand` (`references/backend-environments.md`).
