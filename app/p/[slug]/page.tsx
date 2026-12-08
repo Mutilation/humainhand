@@ -7,12 +7,14 @@ import { HashTable } from "@/components/HashTable";
 import { ProofSummary } from "@/components/ProofSummary";
 import { SourceBadge } from "@/components/SourceBadge";
 import { Timeline, type TimelineEntry } from "@/components/Timeline";
+import { VerifyBadge } from "@/components/VerifyBadge";
 import { VerifyChain } from "@/components/VerifyChain";
 import { publicBackend } from "@/lib/backend";
 import type { ChainEntry } from "@/lib/chain";
 
 type PublicProject = { public_slug: string; title: string; created_at: string };
-const ENTRY_COLS = "seq, entry_type, source_label, content, note, created_at, content_hash, prev_hash, chain_hash";
+const ENTRY_COLS =
+  "seq, entry_type, source_label, content, note, created_at, content_hash, prev_hash, chain_hash, tool, frame_links";
 const SLUG_RE = /^[0-9a-f]{12}$/;
 
 function NotAvailable() {
@@ -83,7 +85,6 @@ export default function ProofPage() {
         <h1 className="mt-1 text-3xl font-semibold break-words">{project.title}</h1>
         <p className="mt-1 text-sm opacity-70">Project created {new Date(project.created_at).toLocaleDateString(undefined, { dateStyle: "long" })}</p>
         <div className="mt-4 flex flex-wrap items-start gap-3 print:hidden">
-          <VerifyChain load={loadEntries as () => Promise<ChainEntry[]>} />
           <button
             type="button"
             onClick={() => window.print()}
@@ -93,6 +94,10 @@ export default function ProofPage() {
           </button>
         </div>
       </header>
+
+      <div className="mb-4">
+        <VerifyBadge load={loadEntries as () => Promise<ChainEntry[]>} shareUrl={shareUrl} />
+      </div>
 
       <ProofSummary entries={entries} />
 
@@ -105,6 +110,9 @@ export default function ProofPage() {
 
       <h2 className="mt-10 mb-3 text-xl font-semibold">Hash chain</h2>
       <HashTable entries={entries} />
+      <div className="mt-4">
+        <VerifyChain load={loadEntries as () => Promise<ChainEntry[]>} label="Check again" />
+      </div>
 
       <p className="mt-8 text-xs opacity-60">
         HumAInHand records what was logged and when, using server timestamps and a hash chain. It does not by itself

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { verifyChain, type ChainEntry, type ChainResult } from "@/lib/chain";
 
 /** Recomputes every hash in this browser with Web Crypto. `load` fetches fresh rows from the Data API. */
-export function VerifyChain({ load }: { load: () => Promise<ChainEntry[]> }) {
+export function VerifyChain({ load, label = "Verify chain" }: { load: () => Promise<ChainEntry[]>; label?: string }) {
   const [state, setState] = useState<
     { status: "idle" } | { status: "running" } | { status: "done"; result: ChainResult } | { status: "error"; message: string }
   >({ status: "idle" });
@@ -27,7 +27,7 @@ export function VerifyChain({ load }: { load: () => Promise<ChainEntry[]> }) {
         disabled={state.status === "running"}
         className="rounded-md border border-black/20 px-4 py-2 text-sm font-medium hover:bg-black/5 disabled:opacity-50 dark:border-white/25 dark:hover:bg-white/10 print:hidden"
       >
-        {state.status === "running" ? "Verifying…" : "Verify chain"}
+        {state.status === "running" ? "Verifying…" : label}
       </button>
       {state.status === "error" && (
         <p role="alert" className="mt-2 text-sm text-red-700 dark:text-red-300">
