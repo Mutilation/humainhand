@@ -28,7 +28,7 @@ body {
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
 
-/* Print / "Save as PDF": clean black-on-white, no controls, keep entries together. */
+/* Print / "Save as PDF": clean black-on-white, no controls, long blocks flow across pages. */
 @media print {
   :root {
     --background: #ffffff;
@@ -38,19 +38,44 @@ body {
     background: #fff !important;
     color: #000 !important;
     font-size: 11pt;
+    display: block !important; /* no flex container around the page: lets content fragment cleanly */
   }
   header button, nav, .verify button, select, .print\:hidden {
     display: none !important;
   }
-  .entry, .comparison, .summary, .hash-table tr {
+  /* Long blocks (timeline entries, diffs, the comparison) may break across pages;
+     a no-break rule on them pushed the whole timeline to page 2 and left page 1 blank. */
+  .entry, .comparison, .diff, .first-entry {
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+  }
+  /* Small things stay whole: the summary box (page 1), headings with what follows, single lines, table rows. */
+  .summary, .entry-head, [class*="diff-row-"], .hash-table tr {
     break-inside: avoid;
     page-break-inside: avoid;
+  }
+  h2, h3, .entry-head {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  .diff, .first-entry {
+    font-size: 8.5pt !important;
+    line-height: 1.35 !important;
+  }
+  .comparison, .summary {
+    border-width: 1px !important;
+  }
+  .summary {
+    margin-bottom: 4mm !important;
+  }
+  .entry {
+    margin-bottom: 5mm !important;
   }
   .badge, .diff-add, .diff-del, [class*="diff-row-"] {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
-  .hash-table {
+  .hash-table, .diff {
     overflow: visible !important;
   }
   .proof {

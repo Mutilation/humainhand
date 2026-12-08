@@ -44,14 +44,16 @@ function SameLines({ lines, context }: { lines: string[]; context: number }) {
     <>
       {shown.map((l, i) =>
         l === null ? (
-          <button
-            key={i}
-            type="button"
-            onClick={() => setExpanded(true)}
-            className="block w-full px-2 py-0.5 text-left text-xs opacity-60 hover:opacity-100 print:hidden"
-          >
-            ⋯ {lines.length - context * 2} unchanged lines (show)
-          </button>
+          <div key={i}>
+            <button
+              type="button"
+              onClick={() => setExpanded(true)}
+              className="block w-full px-2 py-0.5 text-left text-xs opacity-60 hover:opacity-100 print:hidden"
+            >
+              ⋯ {lines.length - context * 2} unchanged lines (show)
+            </button>
+            <span className="hidden px-2 text-xs italic print:block">⋯ {lines.length - context * 2} unchanged lines</span>
+          </div>
         ) : (
           <DiffRow key={i} row={{ kind: "same", tokens: [{ text: l, kind: "same" }] }} />
         ),

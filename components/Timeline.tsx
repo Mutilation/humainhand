@@ -46,7 +46,7 @@ export function Timeline({ entries }: { entries: TimelineEntry[] }) {
           return (
             <li key={e.seq} className="entry relative mb-8 pl-6">
               <span className="absolute -left-[9px] top-1.5 h-4 w-4 rounded-full border-2 border-background bg-foreground" />
-              <div className="mb-2 flex flex-wrap items-center gap-2 text-sm">
+              <div className="entry-head mb-2 flex flex-wrap items-center gap-2 text-sm">
                 <span className="font-mono font-semibold">#{e.seq}</span>
                 <span className="rounded bg-black/5 px-2 py-0.5 dark:bg-white/10">{entryTypeLabel(e.entry_type)}</span>
                 <SourceBadge value={e.source_label} />
@@ -62,7 +62,7 @@ export function Timeline({ entries }: { entries: TimelineEntry[] }) {
                   <DiffView before={prev.content} after={e.content} />
                 </>
               ) : (
-                <div className="rounded-md border border-black/10 p-3 font-mono text-[13px] leading-relaxed whitespace-pre-wrap break-words dark:border-white/15">
+                <div className="first-entry rounded-md border border-black/10 p-3 font-mono text-[13px] leading-relaxed whitespace-pre-wrap break-words dark:border-white/15 print:columns-2 print:gap-6">
                   {e.content}
                 </div>
               )}

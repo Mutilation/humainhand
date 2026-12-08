@@ -1,6 +1,6 @@
 "use client";
 
-import { Tokens } from "@/components/DiffView";
+import { DiffView, Tokens } from "@/components/DiffView";
 import { SourceBadge } from "@/components/SourceBadge";
 import { diffStats, wordSides } from "@/lib/diff";
 import { entryTypeLabel } from "@/lib/labels";
@@ -52,7 +52,14 @@ export function Comparison({
         highlighted: <mark className="diff-del rounded-sm bg-red-300/80 px-1 line-through dark:bg-red-600/60">removed</mark>{" "}
         <mark className="diff-add rounded-sm bg-green-300/80 px-1 dark:bg-green-600/60">added</mark>
       </p>
-      <div className="grid gap-3 md:grid-cols-2">
+      {/* Print: one highlighted line diff instead of two full columns (far fewer pages). */}
+      <div className="hidden print:block">
+        <p className="mb-1 text-xs">
+          #{start.seq} {startLabel} → #{final.seq} final (unchanged lines collapsed):
+        </p>
+        <DiffView before={start.content} after={final.content} />
+      </div>
+      <div className="grid gap-3 md:grid-cols-2 print:hidden">
         <div className={pane}>
           <div className="mb-2 flex flex-wrap items-center gap-2 text-sm">
             <span className="font-mono font-semibold">#{start.seq}</span>
