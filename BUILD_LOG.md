@@ -216,3 +216,9 @@ Skill files used: `SKILL.md`, `references/backend-environments.md` (each git bra
 
 ## Cost note (Phase 3)
 Still only the Amplify Basic-plan app and backend. No S3 (frame images are links to images hosted elsewhere), Lambda, domains or other billable services. Builds this phase: 3 preview (CLI).
+
+## Production (2026-12-08, Cody said "push now")
+- `git merge --ff-only phase-3` into `main`, `npm run build` ✓, `git push origin main` (`4a2957b..afab108`, includes `f3cb6b3` and the 7 Phase 3 commits). `phase-3` itself was not pushed.
+- The push deployed production: deployment `425374zf26` succeeded (watched with `aws amplifygen3 deployment get --id 425374zf26 -e production --watch`).
+- `aws amplifygen3 migration list --env production` → 4 applied, 0 pending (both Phase 3 migrations applied in `425374zf26`).
+- Read-only checks, nothing written to production: `/`, `/projects`, `/p/8bcf353b434e` 200; the demo chain verifies with `lib/chain.ts` (2 entries); `public_entries` now returns `tool` / `frame_links`; only "Ride of Your Life" is published; access control off (public). Headless Edge screenshot of the demo: "✅ Verified: chain intact (2 entries)", human edit share 9.2%, "Time span: under 1 minute", first/last logged Dec 8, 2026 · 2:48 PM PT.
