@@ -6,9 +6,19 @@ Built for the AWS **"Amplify Your Ideas"** hackathon: **#personal-expression**
 
 **Live URL:** https://humainhand.amplify.app (preview: https://preview-ps5e--humainhand.amplify.app)
 
+**Demo proof page, _Ride of Your Life_:** _link coming after seeding_
+
+## Features
+
+- **Append-only journal:** server timestamps, SHA-256 content hashes, per-project hash chain
+- **Diff timeline:** line and word diffs between consecutive entries, plus a pinned "AI starting draft → final" comparison
+- **Verify chain in the browser:** every hash recomputed with Web Crypto ([`lib/chain.ts`](lib/chain.ts))
+- **Public read-only proof pages** at `/p/<slug>`: timeline, hash table, human edit share summary, verify button
+- **Print / PDF:** a clean print stylesheet; use the browser's "Save as PDF"
+
 ## Stack
 
-- [Next.js](https://nextjs.org) (App Router, TypeScript, Tailwind CSS)
+- [Next.js](https://nextjs.org) (App Router, TypeScript, Tailwind CSS), [`diff`](https://www.npmjs.com/package/diff)
 - AWS Amplify Gen 3: hosting, backend PostgreSQL, built-in email + password auth, Data API
 - Built with Claude Code and the AWS Agent Toolkit **aws-amplify** skill (see [BUILD_LOG.md](BUILD_LOG.md))
 
@@ -21,28 +31,41 @@ For every new entry the database (not the browser) sets:
 - `prev_hash`: the previous entry's `chain_hash` in the same project, or 64 zeros for the first entry
 - `chain_hash` = SHA-256(`prev_hash` + `content_hash` + `created_at` as `YYYY-MM-DDTHH:MM:SS.ffffffZ` in UTC)
 
-Triggers refuse every UPDATE, DELETE and TRUNCATE on entries. Row-level security means each person sees only their own projects and entries. See [`migrations/`](migrations/).
+Triggers refuse every UPDATE, DELETE and TRUNCATE on entries. See [`migrations/`](migrations/).
+
+## How public access is secured
+
+- Projects are private by default. Only the owner can publish or unpublish, and only published projects are readable signed out.
+- Signed-out visitors read through two read-only views (`public_projects`, `public_entries`, `security_invoker`) on top of row-level-security policies limited to `is_public`. Column grants mean `owner_id` is never readable signed out.
+- Signed-out visitors can't insert, update or delete anything. The share slug is random, server-set and never changes.
 
 ## Local development
 
-Prerequisites: Node.js 22.12+, npm, AWS CLI v2 (latest) signed in, and Docker Desktop or Finch for the local backend.
+Prerequisites: Node.js 22.12+ (the scripts and tests need Node 24), npm, AWS CLI v2 (latest) signed in, and Docker Desktop or Finch for the local backend.
 
 ```bash
 npm install
-aws amplifygen3 local run      # starts the local backend + Next.js dev server
+aws amplifygen3 local run      # local backend + Next.js dev server
+npm test                       # hash-chain unit tests
 ```
 
 Without Docker, deploy to the preview environment instead: `aws amplifygen3 deploy`.
 
-Integrity checks (preview or local only, never production; creates two throwaway test users):
+### Seed the demo project (one-time)
 
-```bash
-AMPLIFY_BACKEND_URL=... AMPLIFY_BACKEND_PUBLISHABLE_KEY=... CHECK_PASSWORD=<throwaway> node scripts/check-integrity.mjs
+Sign up a demo account on the target site first. Then, from the repo folder:
+
+```powershell
+$env:SEED_EMAIL = "demo@example.com"; $env:SEED_PASSWORD = "<the demo password>"
+node scripts/seed-ride-of-your-life.ts --env preview --dry-run   # show the plan
+node scripts/seed-ride-of-your-life.ts --env preview             # or --env production
 ```
+
+The lyrics live in [`scripts/seed-data/ride-of-your-life.json`](scripts/seed-data/ride-of-your-life.json). The script refuses to run twice for the same account, because entries can't be deleted.
 
 ## Honest note
 
-HumAInHand records **what was logged and when**. It doesn't prove a human wrote something. It shows the order and timing of your own process, as you logged it.
+HumAInHand records **what was logged and when**, using server timestamps and a hash chain. It does not by itself prove who wrote the content. The human edit share is a text-change measure, not proof of authorship.
 
 ## License
 

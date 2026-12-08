@@ -112,3 +112,54 @@ PASS  signed-out visitor reads nothing  (42501)
 - Plan: the CLI has no command that shows the plan (`references/backend-deploy.md`), so the Basic ($0) plan has to be confirmed in the Amplify console. Nothing was upgraded and no overages were turned on.
 - Deploys so far: 2 (1 preview, 1 production).
 - On the free plan, a backend unused for 7 days is paused (data kept). If judges report errors after a quiet week: `aws amplifygen3 backend resume --app humainhand` (`references/backend-environments.md`).
+
+---
+
+# Phase 2 (2026-12-08): diff timeline, chain verifier, public proof pages, seed
+
+Skill files used this phase: `SKILL.md`, `references/backend-migrations-create.md`, `references/backend-auth-grants-rls.md`, `references/backend-auth-policies.md` ("Public read, owner write", views with `security_invoker`), `references/backend-postgres-best-practices.md`, `references/backend-sdk-client.md`, `references/backend-sdk-auth.md` (`sessionStore`), `references/deployment-deploy.md`, `references/backend-deploy.md`, `references/core-git.md`.
+
+## Start-of-phase check
+- In `C:\Users\User\Documents\humainhand`; `origin/main` = `34fa44d` (Cody had already pushed `bbfeaa3` and `34fa44d`).
+- **Spec difference:** the spec says GitHub isn't connected yet. It is: `aws amplifygen3 app get --app humainhand` shows `Repository: https://github.com/Mutilation/humainhand`, `Branch: main`; `env get` shows production deploys pushes to `main`, preview deploys pushes to `*, !main`. So **a push to `main` deploys production.**
+- Preview URL: 200.
+- Hash recipe read from `migrations/20261208210825_create_projects_and_entries.sql` (see "Hash recipe" below).
+
+## Migration `20261208221459_public_proof_pages.sql`
+- `aws amplifygen3 local migration create --description "public proof pages"` (new file, the applied one untouched).
+- `projects.is_public boolean not null default false`, `projects.public_slug text unique` (12 lowercase hex chars, check constraint).
+- `grant update (is_public)` to `authenticated` (title was already allowed). `public_slug`, `owner_id`, `id`, `created_at` have no client update grant.
+- BEFORE UPDATE trigger `projects_before_update` (not SECURITY DEFINER): pins `id`, `owner_id`, `created_at`, `public_slug`; on first publish sets `public_slug = substr(replace(gen_random_uuid()::text,'-',''),1,12)` (built-in, no pgcrypto). The slug never changes, so links survive unpublish/republish.
+- Signed-out access: RLS policies **to `anon` only** on the base tables: `projects using (is_public)`, `entries using (project_id in (select id from projects where is_public))`, plus **column-level** `grant select` to `anon` that leaves out `owner_id` (and `entries.id`). No `using (true)`, RLS stays on, no anon insert/update/delete.
+- Views `public.public_projects (public_slug, title, created_at)` and `public.public_entries (public_slug, seq, entry_type, source_label, content, note, created_at, content_hash, prev_hash, chain_hash)`, both `with (security_invoker = true)` so the caller's RLS applies; `grant select` to `anon, authenticated`.
+- The proof page reads only the views, with a separate signed-out client (`createClient(..., { auth: { sessionStore: "memory" } })`), so it behaves the same for visitors who are signed in.
+- **Spec note:** a `security_invoker` view needs the caller to be allowed to read the base rows, so the views sit on top of anon base-table policies (the skill's "public read" pattern in `backend-auth-policies.md`) limited by `is_public` and by column grants. Consequence, by design: anyone can list *published* projects through the Data API (not private ones, and never `owner_id`).
+
+## Hash recipe (browser verifier, `lib/chain.ts`)
+```
+content_hash = hex(SHA-256(UTF-8(content)))
+prev_hash    = previous chain_hash, or 64 zeros for seq 1
+chain_hash   = hex(SHA-256(UTF-8(prev_hash + content_hash + ts)))   // plain concatenation, no separator
+ts           = created_at in UTC as YYYY-MM-DDTHH:MM:SS.ffffffZ (exactly 6 fraction digits)
+```
+- Timestamps: the Data API returns Postgres text such as `2026-12-08T22:23:24.255182+00:00`. Postgres drops trailing zeros (`.39` = `.390000`), omits a zero fraction and can use a non-UTC offset. `canonicalTimestamp()` parses date/time, fraction and offset; converts whole seconds to UTC with `Date.UTC` and carries the microseconds as text (no float rounding), then pads to 6 digits.
+- Web Crypto `crypto.subtle.digest('SHA-256', …)`; checks content hash, prev_hash link, chain hash and seq gaps; overall "Verified: chain intact (n entries)" or "Chain broken at entry #k".
+
+## Timeline, comparison, summary
+- `diff` 9.0.0 (`diffLines`, `diffWordsWithSpace`) in the browser (`lib/diff.ts`). Line diff green/red with word highlights inside paired changed lines; long unchanged runs collapse (expandable). Count line `+a lines / −r lines / w words changed`.
+- Pinned "AI starting draft → final" (first `ai_starting_point` entry, else #1 "First entry"; final = last entry, selectable); side by side on `md+`, stacked on mobile.
+- Source badges: human = emerald, AI starting point = violet, mixed = amber (one component, `components/SourceBadge.tsx`, used everywhere incl. print).
+- Human edit share = (words added + words removed) ÷ (words in AI draft + words added). For the Ride of Your Life seed data: 526 AI words, +27, −24 → **9.2%**; +10 / −11 lines.
+- Print: `@media print` stylesheet, dark mode limited to screens, controls hidden, entries kept together where possible, full hashes printed, footer with share URL + "Generated by HumAInHand".
+
+## Commands and tests
+- `npm run build` ✓, `eslint` ✓, `npm test` (Node 24 `node --test`, TypeScript run directly) **5/5 pass**, including "changing one character of a copied entry's content is detected" → `content hash mismatch`, plus timestamp, prev_hash and seq-gap cases. Nothing in the database is changed by unit tests.
+- `aws amplifygen3 deploy` (preview) → deployment `9par7z23w7` succeeded in 39s, "1 migration applied (20261208221459_public_proof_pages), 1 already applied". Security lint again not run (no Docker/psql).
+- `node scripts/check-public.mjs` on preview with one throwaway user (Cody approved; deleted afterwards with `aws amplifygen3 backend user delete --env preview --email <test email> --yes`): **16/16 pass**
+  - private project: anon gets `[]` for its project and entries, even by id
+  - publish sets `is_public` + 12-char slug; anon reads it via both views; verifier recipe passes on real rows
+  - anon `owner_id` → 42501; views have no `owner_id` (42703)
+  - anon update/insert → 42501; owner can't set `public_slug` or `owner_id` → 42501
+  - unpublish hides project + entries from anon; republish keeps the same slug
+  - Test project "Public page check" (2 entries) left private in preview.
+- `/p/<slug>` and `/p/<bad>` both serve the page (200); the "not available" message is rendered client-side.
