@@ -93,13 +93,27 @@ export function humanEditShare(aiDraft: string, final: string): EditShare {
   return { aiWords, added, removed, share: denom ? (added + removed) / denom : 0 };
 }
 
-/** AI starting draft = first ai_starting_point entry, else entry #1. Final = last entry. */
-export function pickComparison<T extends { seq: number; source_label: string }>(entries: T[]) {
+/** Entry kinds: diffs only run between entries of the same kind. */
+export function typeGroup(entryType: string): "lyric" | "video" | "note" {
+  if (entryType === "lyric_draft" || entryType === "lyric_revision") return "lyric";
+  if (entryType === "video_prompt" || entryType === "video_edit") return "video";
+  return "note";
+}
+
+/**
+ * The "AI starting draft → final" comparison is lyric-based:
+ * start = first lyric entry labeled ai_starting_point, else the first lyric entry ("First entry");
+ * final = the last lyric entry. With no lyric entries it falls back to all entries.
+ */
+export function pickComparison<T extends { seq: number; source_label: string; entry_type?: string }>(entries: T[]) {
   const sorted = [...entries].sort((a, b) => a.seq - b.seq);
-  const ai = sorted.find((e) => e.source_label === "ai_starting_point");
+  const lyric = sorted.filter((e) => !e.entry_type || typeGroup(e.entry_type) === "lyric");
+  const pool = lyric.length ? lyric : sorted;
+  const ai = pool.find((e) => e.source_label === "ai_starting_point");
   return {
-    start: ai ?? sorted[0],
+    start: ai ?? pool[0],
     startLabel: ai ? "AI starting draft" : "First entry",
-    final: sorted[sorted.length - 1],
+    final: pool[pool.length - 1],
+    pool,
   };
 }
