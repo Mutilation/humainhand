@@ -222,3 +222,43 @@ Still only the Amplify Basic-plan app and backend. No S3 (frame images are links
 - The push deployed production: deployment `425374zf26` succeeded (watched with `aws amplifygen3 deployment get --id 425374zf26 -e production --watch`).
 - `aws amplifygen3 migration list --env production` → 4 applied, 0 pending (both Phase 3 migrations applied in `425374zf26`).
 - Read-only checks, nothing written to production: `/`, `/projects`, `/p/8bcf353b434e` 200; the demo chain verifies with `lib/chain.ts` (2 entries); `public_entries` now returns `tool` / `frame_links`; only "Ride of Your Life" is published; access control off (public). Headless Edge screenshot of the demo: "✅ Verified: chain intact (2 entries)", human edit share 9.2%, "Time span: under 1 minute", first/last logged Dec 8, 2026 · 2:48 PM PT.
+
+# Phase 4 (2026-12-09): landing page, JSON export, /verify, QR on the PDF
+
+Skill files used: `aws agent-toolkit list-installed-skills` → `aws-amplify` `SKILL.md`; `references/deployment-deploy.md` (a CLI deploy outside production runs against the environment's `source-upload` branch), `references/backend-environments.md` (a pushed git branch gets its own new database), `references/core-git.md` (branch tracking), `references/backend-auth-grants-rls.md` (export reads through the existing anon views; no new grants). No conflicts between the skill and the spec.
+
+## Start-of-phase check
+- Folder OK, on `main`. Unpushed: `20404d9` (Phase 3 log only). Phase 3 and `f3cb6b3` are on `origin/main` and live: production `/`, `/p/8bcf353b434e`, preview `/`, preview demo `/p/a2bb4087f1d8` all 200.
+- Work on branch **`phase-4`** (not pushed).
+- **How preview gets deployed:** `aws amplifygen3 deploy` (CLI upload of the working tree to `preview`, shared `source-upload` database that holds the preview demo). Pushing `phase-4` would also deploy preview, but on a new, empty branch database (no demo, one more branch). Same choice as Phase 3.
+- Landing page before: a centered title, one paragraph, "Sign in" / "Sign up". Same signed in and signed out.
+
+## App changes
+- **Landing page** (`app/page.tsx`, static, no database reads): Cody's story copy from the spec, 3-step "How it works", honest labels, "Built on AWS", footer with the disclaimer, `/verify` link, hackathon line and GitHub link. Headings in order (h1 → h2), black/white contrast.
+  - **Signed in:** the same landing page, with "My projects" as the main button and in the top-right link (simpler than a redirect; the page stays static, only a client session check swaps the buttons).
+  - **"See a sample proof"** is the relative link `/p/8bcf353b434e`. **Spec difference:** preview has its own database whose seeded demo is `/p/a2bb4087f1d8`, so on a `preview-` host the button swaps to that slug (otherwise it would 404 on preview).
+- **JSON export** (`lib/proofExport.ts`, `components/DownloadJson.tsx`): "Download JSON" on the public proof page, and on the owner's project page **only while it's published**. It always reads through the signed-out `public_projects` / `public_entries` views (the same as the proof page), so an unpublished project can't be exported, even by its owner. Built in the browser, Blob download, filename `humainhand-<title>-<slug>.json`.
+  - Format: `format: "humainhand-proof"`, `format_version: 1`, `project {title, public_slug, proof_url, created_at}`, `exported_at` (not hashed), `entries[]` in seq order with `seq, entry_type, source_label, tool, content, note, frame_links, created_at, content_hash, prev_hash, chain_hash`, `hash_recipe`, `disclaimer`. No `owner_id`, ids or emails.
+  - Timestamps are written with `canonicalTimestamp()` from `lib/chain.ts`, i.e. exactly the string the hash uses.
+  - `hash_recipe` text in the file:
+    ```
+    Process entries in seq order (1, 2, 3, ...). All strings are UTF-8. Hex output is lowercase. Concatenation has no separator.
+    content_hash = hex(SHA-256(content))
+    prev_hash = chain_hash of the previous entry; for seq 1 it is 64 zeros ("0000...0000").
+    chain_hash = hex(SHA-256(prev_hash + content_hash + created_at))
+    created_at is used exactly as written in this file: UTC, YYYY-MM-DDTHH:MM:SS.ffffffZ (always 6 fractional digits, literal T and Z).
+    The chain is intact when every content_hash, prev_hash and chain_hash matches the recomputed value.
+    ```
+- **`/verify`** (`app/verify/page.tsx` static, `components/VerifyTool.tsx`): drop, choose or paste an export; recomputes with `verifyChain()` from `lib/chain.ts`; "✅ Verified: chain intact (n entries)" or "❌ Chain broken at entry #k" with reasons. Nothing uploaded. Linked from the landing footer and from the proof page under "Download JSON" ("Download the JSON and check it yourself.").
+- **Optional text match: done** ("Check a text" tab on `/verify`): paste text, SHA-256 compared with the loaded export's `content_hash` values → "Matches entry #n, logged on <PT date>" or "No match". Works from a loaded JSON export only (not by slug), to keep it small.
+- **QR code** (`components/PrintQr.tsx`): print-only (hidden on screen), right side of the proof page's print header, 2.8 cm, black on white, 4-module quiet zone, error correction M, caption "Scan to open the live proof page". Links to `<page origin>/p/<slug>` (production URL on production, preview URL on preview). Inline SVG, no network calls.
+- README: new features, "Verify a proof yourself" steps.
+
+## Libraries
+- `qrcode-generator` 2.0.4, **MIT** (Kazuhiko Arase), no runtime dependencies.
+
+## Local checks (2026-12-09)
+- `npm run build` ✓ (`/` and `/verify` prerendered static). `npm run lint` (ESLint) ✓ clean. The Amplify database lint still needs Docker: not run.
+- `npm test` **14/14** (9 earlier + 5 new in `tests/proof-export.test.ts`: public fields and canonical timestamps, no `owner_id`, the recipe text reproduced with Node `crypto`, export → parse → verify passes, one changed character → "broken at #2", filename).
+- `node scripts/check-phase4.mjs` (read-only) with the local site and the **production** backend's public key (reads only, nothing written): **18/18** — landing copy, disclaimer, hackathon line, GitHub and `/verify` links; `/verify` shows the recipe; the production demo `8bcf353b434e` exports signed out, verifies (2 entries), canonical timestamps, recipe + disclaimer, no owner/id/email fields, one changed character detected; an unknown well-formed slug can't be exported; anon sees only published projects.
+- Headless Edge screenshots of `/` and `/verify` look right. The proof page print/QR can't be checked locally (the cloud backend only allows its own site origin), so that's checked on preview.

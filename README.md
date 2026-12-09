@@ -19,10 +19,14 @@ Built for the AWS **"Amplify Your Ideas"** hackathon: **#personal-expression**
 - **Auto-verify badge** on proof pages: the chain is checked in your browser as the page loads
 - **Quick "Log a step"**: paste, tap a type and a source, save, in seconds on phone or desktop
 - **Clear dates and time span:** every entry in Pacific Time, "+2 days 4 h" since the previous entry, day-by-day grouping
+- **Landing page** at `/`: what HumAInHand is, why I built it, and a link to the sample proof
+- **JSON export** of a published proof ("Download JSON" on the proof page): the full chain plus the hash recipe, made in your browser
+- **`/verify` page:** drop or paste a JSON export and every hash is recomputed in your browser (nothing is uploaded); a "Check a text" tab tells you whether a text matches a logged entry
+- **QR code on the printed PDF** that opens the live proof page (generated in the app, no outside service)
 
 ## Stack
 
-- [Next.js](https://nextjs.org) (App Router, TypeScript, Tailwind CSS), [`diff`](https://www.npmjs.com/package/diff)
+- [Next.js](https://nextjs.org) (App Router, TypeScript, Tailwind CSS), [`diff`](https://www.npmjs.com/package/diff), [`qrcode-generator`](https://www.npmjs.com/package/qrcode-generator) (MIT)
 - AWS Amplify Gen 3: hosting, backend PostgreSQL, built-in email + password auth, Data API
 - Built with Claude Code and the AWS Agent Toolkit **aws-amplify** skill (see [BUILD_LOG.md](BUILD_LOG.md))
 
@@ -36,6 +40,27 @@ For every new entry the database (not the browser) sets:
 - `chain_hash` = SHA-256(`prev_hash` + `content_hash` + `created_at` as `YYYY-MM-DDTHH:MM:SS.ffffffZ` in UTC)
 
 Triggers refuse every UPDATE, DELETE and TRUNCATE on entries. See [`migrations/`](migrations/).
+
+## Verify a proof yourself
+
+You don't have to trust this website. On any proof page, click **Download JSON**. The file (`"format": "humainhand-proof"`, `"format_version": 1`) holds the same fields the proof page shows, the entries in `seq` order, and the recipe below as `hash_recipe`. `exported_at` is not part of any hash.
+
+The quick way: open [`/verify`](https://humainhand.amplify.app/verify) and drop the file in. To check it with any SHA-256 tool instead:
+
+1. Take the entries in `seq` order (1, 2, 3, …). All text is UTF-8; hashes are lowercase hex; strings are joined with no separator.
+2. For each entry, `SHA-256(content)` must equal `content_hash`.
+3. `prev_hash` must be 64 zeros for entry 1, and the previous entry's `chain_hash` after that.
+4. `SHA-256(prev_hash + content_hash + created_at)` must equal `chain_hash`. Use `created_at` exactly as written in the file (UTC, `YYYY-MM-DDTHH:MM:SS.ffffffZ`, always 6 fractional digits).
+5. If every entry passes, the chain is intact. Change one character anywhere and that entry (and every `prev_hash` after it) stops matching.
+
+For example, in a shell (`printf` keeps trailing newlines out):
+
+```bash
+printf '%s' "$CONTENT" | sha256sum                                  # = content_hash
+printf '%s' "$PREV_HASH$CONTENT_HASH$CREATED_AT" | sha256sum         # = chain_hash
+```
+
+The reference code is [`lib/chain.ts`](lib/chain.ts) (used by the proof page and `/verify`); the database trigger that sets the hashes is in [`migrations/`](migrations/).
 
 ## How public access is secured
 
