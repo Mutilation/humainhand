@@ -301,3 +301,12 @@ Skill files used: `SKILL.md`; `references/backend-environments.md` (free plan: a
 - `aws amplifygen3 deploy` (preview) → deployment `m6wr1josex` succeeded in 32s, "0 applied, 4 skipped" migrations, `/health` 200.
 - `node scripts/check-phase4.mjs` (read-only) on preview: 18/18. `/og.png` 200 (image/png), `/icon.svg` 200, unknown path 404 with the new page; proof page has `og:title`, `og:image`, `twitter:card`.
 - **Spec differences:** (1) the spec says each entry's hash covers "content, type, timestamp and the previous hash". The trigger hashes **content, timestamp and previous hash only**; entry type, source label, tool, note and frame links are append-only but not hashed. The README says exactly that (no recipe change). (2) Phone screenshots were made with phone emulation instead of waiting for Cody; he can replace them with real phone shots under the same names. (3) The share card on a proof link is generic ("Proof of creative process"), not per song: a per-song title would need a server-side database read for every link preview.
+
+## Production (2026-12-09, Cody said "Yes, push it")
+- `git merge --ff-only phase-5` into `main`, `npm run build` ✓, `git push origin main` (`bd36ac2..afb4c7f`: `78061d2` + the 6 Phase 5 commits; the account-number crop was amended in before the push, so the uncropped capture never reached GitHub). `phase-5` itself was not pushed.
+- The push deployed production: deployment `12tsb6salb` succeeded (`aws amplifygen3 deployment list --env production`, `aws amplifygen3 deployment get --id 12tsb6salb -e production --watch`). No new migrations.
+- Read-only checks, **nothing written to production**: `node scripts/check-phase4.mjs` (read-only part) **18/18**; `/`, `/verify`, `/verify?p=8bcf353b434e`, `/p/8bcf353b434e`, `/og.png`, `/icon.svg` 200, unknown path 404; proof page has `og:image` = `https://humainhand.amplify.app/og.png` and `twitter:card` = `summary_large_image`.
+- GitHub repo page (headless Edge): README renders with the link table, screenshots, recipe and command tables. The Mermaid block showed "Unable to render rich display" with no parse error in headless Edge (GitHub draws Mermaid in a separate frame); Cody to confirm it in a normal browser.
+
+## Cost note (Phase 5)
+Still only the Amplify Basic-plan app and backend; no new AWS resources, no new dependencies. Builds this phase: 1 preview (CLI), 1 production (git push).
