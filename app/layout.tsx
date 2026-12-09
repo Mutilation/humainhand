@@ -12,9 +12,27 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const DESCRIPTION =
+  "A tamper-evident journal of your creative process: drafts, revisions, prompts and edits with server timestamps and a SHA-256 hash chain.";
+
 export const metadata: Metadata = {
-  title: "HumAInHand",
-  description: "A tamper-evident journal of your creative process.",
+  // Amplify sets AMPLIFY_APP_URL at build time (the environment's own URL), so preview cards point at preview.
+  metadataBase: new URL(process.env.AMPLIFY_APP_URL || "https://humainhand.amplify.app"),
+  title: { default: "HumAInHand: a tamper-evident creative journal", template: "%s · HumAInHand" },
+  description: DESCRIPTION,
+  openGraph: {
+    type: "website",
+    siteName: "HumAInHand",
+    title: "HumAInHand: a tamper-evident creative journal",
+    description: DESCRIPTION,
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "HumAInHand: a tamper-evident journal of your creative process" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "HumAInHand: a tamper-evident creative journal",
+    description: DESCRIPTION,
+    images: ["/og.png"],
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

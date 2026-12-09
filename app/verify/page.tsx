@@ -4,7 +4,7 @@ import { VerifyTool } from "@/components/VerifyTool";
 import { DISCLAIMER, HASH_RECIPE } from "@/lib/proofExport";
 
 export const metadata: Metadata = {
-  title: "Verify a proof · HumAInHand",
+  title: "Verify a proof",
   description: "Check a HumAInHand JSON export in your browser. Nothing is uploaded.",
 };
 

@@ -24,10 +24,18 @@ function NotAvailable() {
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-4 px-6 py-16 text-center">
       <p className="text-5xl font-semibold opacity-30">404</p>
       <h1 className="text-xl font-medium">This proof page isn&apos;t available</h1>
-      <p className="text-sm opacity-70">The link may be wrong, or the owner has unpublished it.</p>
-      <Link href="/" className="text-sm underline">
-        HumAInHand home
-      </Link>
+      <p className="text-sm opacity-70">
+        The link may be mistyped, or the owner has unpublished this proof. Only published projects can be viewed
+        without signing in.
+      </p>
+      <p className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm">
+        <Link href="/" className="underline">
+          HumAInHand home
+        </Link>
+        <Link href="/verify" className="underline">
+          Verify a JSON file
+        </Link>
+      </p>
     </main>
   );
 }
@@ -69,6 +77,11 @@ export default function ProofPage() {
       }
     })();
   }, [slug, valid, loadEntries]);
+
+  const readyTitle = state.status === "ready" ? state.project.title : null;
+  useEffect(() => {
+    if (readyTitle) document.title = `${readyTitle} · Proof of creative process · HumAInHand`;
+  }, [readyTitle]);
 
   if (!valid || state.status === "missing") return <NotAvailable />;
   if (state.status === "loading") return <p className="p-8 text-center opacity-60">Loading proof page…</p>;

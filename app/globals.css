@@ -28,6 +28,16 @@ body {
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
 
+/* Keyboard focus is always visible (links, buttons, inputs, the file drop zone). */
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+label:has(> input.sr-only:focus-visible) {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
 /* Print / "Save as PDF": clean black-on-white, no controls, long blocks flow across pages. */
 @media print {
   :root {
