@@ -310,3 +310,18 @@ Skill files used: `SKILL.md`; `references/backend-environments.md` (free plan: a
 
 ## Cost note (Phase 5)
 Still only the Amplify Basic-plan app and backend; no new AWS resources, no new dependencies. Builds this phase: 1 preview (CLI), 1 production (git push).
+
+# Phase 6 (2026-12-09): submission assets + cleanup push
+
+No new features; no database, hash-recipe or data changes; nothing written to production.
+
+## Changes
+- Branch **`phase-6`** from `main` at `9b517fb` (the unpushed Phase 5 production log entry, included in this push).
+- README: the hash-recipe code block no longer scrolls sideways on GitHub (`created_at` format on its own line, same meaning); the seed example puts each variable on its own line for the same reason.
+- `docs/submission/VIDEO_SCRIPT.md`: recording rules, 9-segment shot list with voiceover, word counts per segment (340 words ≈ 2:16 of speech, ~2:30–2:35 with on-screen pauses), accuracy notes (hash scope, claim wording).
+- `docs/submission/ARTICLE_DRAFT.md`: Builder Center draft, 885 words (body, excluding placeholders). Facts come from this log and git history: the integrity test where the server overwrote a fake `created_at`/hashes/seq (stored seq 4), the canonical-timestamp issue, the Postgres regex-bound bug, the 11 → 4 page print fix, the branch-database tip from `references/backend-environments.md`. Unknowns are `[CODY: ...]` placeholders.
+- `docs/submission/CHECKLIST.md`: submission-day tick list.
+- Usage for the article's cost section, read-only: `aws amplifygen3 branch get --name production --env production --output json` (9.2 MB storage, 0.56 BCU-hours this month, sampled Dec 9 15:05 PT) and `--name source-upload --env preview` (9.2 MB, 0.62 BCU-hours); `aws freetier get-account-plan-state` → `FREE`, `ACTIVE`.
+
+## Checks (preview)
+- `npm run build` ✓. `aws amplifygen3 deploy` (preview) → deployment `9xwbl94iig` succeeded in 27s, no new migrations. Read-only: `/`, `/verify`, `/p/a2bb4087f1d8`, `/og.png`, `/icon.svg` 200, unknown path 404; `node scripts/check-phase4.mjs` (read-only part) 18/18.
