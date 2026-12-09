@@ -2,6 +2,21 @@
 
 HumAInHand was built with Claude Code and the AWS Agent Toolkit **aws-amplify** skill (Amplify Gen 3). These images show the skill installed on the build PC and in use. The step-by-step record of what the skill guided, with every `aws amplifygen3` command, is in [BUILD_LOG.md](../../BUILD_LOG.md).
 
+## Real screen captures (Win+Shift+S)
+
+Two real screen captures from the build PC, taken on Dec 8, 2026 (the date is in the file names; the files themselves carry no capture date). The toolkit-install capture had its top 6 pixel rows cropped off, to remove a cut-off line showing part of an AWS account number; nothing else was changed.
+
+| Image | What it shows |
+|-|-|
+| [00-real-capture-aws-amplify-skill-2026-12-08.png](00-real-capture-aws-amplify-skill-2026-12-08.png) | The **aws-amplify** entry in the output of `aws agent-toolkit list-installed-skills`: agent "Claude Code", path `C:\Users\User/.claude/skills\aws-amplify\SKILL.md`. |
+| [00-real-capture-toolkit-installed-2026-12-08.png](00-real-capture-toolkit-installed-2026-12-08.png) | Claude Code's summary after installing the AWS Agent Toolkit: 28 AWS skills in `~\.claude\skills`, the `aws-mcp` server entry, and a startup hook that runs `aws agent-toolkit update-skill` so the skills stay current. |
+
+![Real capture: aws-amplify in list-installed-skills](00-real-capture-aws-amplify-skill-2026-12-08.png)
+
+![Real capture: AWS Agent Toolkit installed](00-real-capture-toolkit-installed-2026-12-08.png)
+
+## Rendered from command output (01–04)
+
 **How these were made:** images 01–04 are not window screenshots. They were rendered from real command output captured on the build PC (Windows, PowerShell). The full raw output is saved next to each image as a `.txt` file (01–03), so you can read every line instead of trusting the picture. Image 04 is rendered from lines of [BUILD_LOG.md](../../BUILD_LOG.md) itself.
 
 | Image | Raw output | What it shows |
