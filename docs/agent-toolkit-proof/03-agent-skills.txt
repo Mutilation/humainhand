@@ -1,0 +1,52 @@
+﻿PS C:\Users\User\Documents\humainhand> claude -p "What AWS skills do you have available?"
+
+Here are the AWS skills I can load:
+
+**Getting started and access**
+- **signing-in-to-aws**: gets CLI/SDK credentials with `aws login`, or creates an account with `aws signup`.
+
+**Web apps and hosting**
+- **aws-amplify**: the default for deploying or hosting web apps (Next.js, React, static sites). Covers Gen 3 and Gen 2, plus databases, sign-in, environments, domains and CI deploys.
+- **launch-with-aws**: migrates apps built with vibe-coding platforms like Lovable, Bolt or Replit to AWS.
+- **aws-auth**: Cognito user pools and identity pools, sign-in flows, MFA, OAuth/OIDC, tokens and JWT authorizers.
+- **aws-app-monetization**: pricing plans, paywalls, subscriptions and usage-based billing for apps with paying users.
+
+**Infrastructure as code and CI/CD**
+- **aws-cdk**: CDK in TypeScript or Python.
+- **aws-cdk-blocks**: CDK Blocks, formerly AWS Blocks, which package an app feature with its infrastructure.
+- **aws-cloudformation**: writing, validating and debugging CloudFormation templates.
+- **aws-deployment**: CodePipeline, CodeBuild, CodeDeploy, CodeConnections and CodeArtifact.
+
+**Compute**
+- **aws-serverless**: Lambda, API Gateway, EventBridge and Step Functions.
+- **aws-compute**: EC2, Auto Scaling and Systems Manager.
+- **aws-containers**: EKS, ECS, Fargate, ECR and Elastic Beanstalk.
+
+**Data and storage**
+- **aws-database**: Aurora, DSQL, RDS, DynamoDB, ElastiCache and other databases.
+- **aws-storage**: S3, EFS, FSx, EBS, archiving and migration.
+- **aws-messaging-and-streaming**: SQS, SNS, EventBridge, Kinesis, MSK and SES.
+
+**AI/ML**
+- **amazon-bedrock**: model calls, Knowledge Bases, Agents, Guardrails and AgentCore.
+- **aws-ai-ml**: SageMaker, including datasets, fine-tuning and deployment.
+- **ocr-document-processing-skill**: Textract for text, tables, forms and receipts.
+
+**SDKs**
+- **aws-sdk-js-v3-usage**, **aws-sdk-python-usage** (boto3) and **aws-sdk-swift-usage**.
+
+**Networking, security and IAM**
+- **aws-networking**: Route 53, CloudFront, WAF, Transit Gateway and VPN.
+- **aws-iam**: policies, trust relationships and role setup.
+- **aws-security**: Security Hub, GuardDuty, Inspector, Macie and Detective.
+
+**Operations and cost**
+- **aws-observability**: CloudWatch, X-Ray, alarms and dashboards.
+- **aws-investigation**: works out what happened in your project from records already in it, such as logs and deployment history.
+- **aws-billing-and-cost-management**: cost analysis, budgets, Savings Plans, Free Tier usage and right-sizing.
+- **aws-well-architected-review**: a full Well-Architected review of your code and infrastructure.
+
+The `aws-mcp` server is still connecting. Once it's up, it can also find more skills in AWS's online documentation.
+
+For this Next.js project, **aws-amplify** is the main one for hosting it on AWS.
+

@@ -1,0 +1,147 @@
+﻿PS C:\Users\User\Documents\humainhand> aws agent-toolkit list-installed-skills
+{
+    "skills": [
+        {
+            "agent": "Claude Code",
+            "name": "amazon-bedrock",
+            "path": "C:\\Users\\User/.claude/skills\\amazon-bedrock\\SKILL.md"
+        },
+        {
+            "agent": "Claude Code",
+            "name": "aws-ai-ml",
+            "path": "C:\\Users\\User/.claude/skills\\aws-ai-ml\\SKILL.md"
+        },
+        {
+            "agent": "Claude Code",
+            "name": "aws-amplify",
+            "path": "C:\\Users\\User/.claude/skills\\aws-amplify\\SKILL.md"
+        },
+        {
+            "agent": "Claude Code",
+            "name": "aws-app-monetization",
+            "path": "C:\\Users\\User/.claude/skills\\aws-app-monetization\\SKILL.md"
+        },
+        {
+            "agent": "Claude Code",
+            "name": "aws-auth",
+            "path": "C:\\Users\\User/.claude/skills\\aws-auth\\SKILL.md"
+        },
+        {
+            "agent": "Claude Code",
+            "name": "aws-billing-and-cost-management",
+            "path": "C:\\Users\\User/.claude/skills\\aws-billing-and-cost-management\\SKILL.md"
+        },
+        {
+            "agent": "Claude Code",
+            "name": "aws-cdk-blocks",
+            "path": "C:\\Users\\User/.claude/skills\\aws-cdk-blocks\\SKILL.md"
+        },
+        {
+            "agent": "Claude Code",
+            "name": "aws-cdk",
+            "path": "C:\\Users\\User/.claude/skills\\aws-cdk\\SKILL.md"
+        },
+        {
+            "agent": "Claude Code",
+            "name": "aws-cloudformation",
+            "path": "C:\\Users\\User/.claude/skills\\aws-cloudformation\\SKILL.md"
+        },
+        {
+            "agent": "Claude Code",
+            "name": "aws-compute",
+            "path": "C:\\Users\\User/.claude/skills\\aws-compute\\SKILL.md"
+        },
+        {
+            "agent": "Claude Code",
+            "name": "aws-containers",
+            "path": "C:\\Users\\User/.claude/skills\\aws-containers\\SKILL.md"
+        },
+        {
+            "agent": "Claude Code",
+            "name": "aws-database",
+            "path": "C:\\Users\\User/.claude/skills\\aws-database\\SKILL.md"
+        },
+        {
+            "agent": "Claude Code",
+            "name": "aws-deployment",
+            "path": "C:\\Users\\User/.claude/skills\\aws-deployment\\SKILL.md"
+        },
+        {
+            "agent": "Claude Code",
+            "name": "aws-iam",
+            "path": "C:\\Users\\User/.claude/skills\\aws-iam\\SKILL.md"
+        },
+        {
+            "agent": "Claude Code",
+            "name": "aws-investigation",
+            "path": "C:\\Users\\User/.claude/skills\\aws-investigation\\SKILL.md"
+        },
+        {
+            "agent": "Claude Code",
+            "name": "aws-messaging-and-streaming",
+            "path": "C:\\Users\\User/.claude/skills\\aws-messaging-and-streaming\\SKILL.md"
+        },
+        {
+            "agent": "Claude Code",
+            "name": "aws-networking",
+            "path": "C:\\Users\\User/.claude/skills\\aws-networking\\SKILL.md"
+        },
+        {
+            "agent": "Claude Code",
+            "name": "aws-observability",
+            "path": "C:\\Users\\User/.claude/skills\\aws-observability\\SKILL.md"
+        },
+        {
+            "agent": "Claude Code",
+            "name": "aws-sdk-js-v3-usage",
+            "path": "C:\\Users\\User/.claude/skills\\aws-sdk-js-v3-usage\\SKILL.md"
+        },
+        {
+            "agent": "Claude Code",
+            "name": "aws-sdk-python-usage",
+            "path": "C:\\Users\\User/.claude/skills\\aws-sdk-python-usage\\SKILL.md"
+        },
+        {
+            "agent": "Claude Code",
+            "name": "aws-sdk-swift-usage",
+            "path": "C:\\Users\\User/.claude/skills\\aws-sdk-swift-usage\\SKILL.md"
+        },
+        {
+            "agent": "Claude Code",
+            "name": "aws-security",
+            "path": "C:\\Users\\User/.claude/skills\\aws-security\\SKILL.md"
+        },
+        {
+            "agent": "Claude Code",
+            "name": "aws-serverless",
+            "path": "C:\\Users\\User/.claude/skills\\aws-serverless\\SKILL.md"
+        },
+        {
+            "agent": "Claude Code",
+            "name": "aws-storage",
+            "path": "C:\\Users\\User/.claude/skills\\aws-storage\\SKILL.md"
+        },
+        {
+            "agent": "Claude Code",
+            "name": "aws-well-architected-review",
+            "path": "C:\\Users\\User/.claude/skills\\aws-well-architected-review\\SKILL.md"
+        },
+        {
+            "agent": "Claude Code",
+            "name": "launch-with-aws",
+            "path": "C:\\Users\\User/.claude/skills\\launch-with-aws\\SKILL.md"
+        },
+        {
+            "agent": "Claude Code",
+            "name": "ocr-document-processing-skill",
+            "path": "C:\\Users\\User/.claude/skills\\ocr-document-processing-skill\\SKILL.md"
+        },
+        {
+            "agent": "Claude Code",
+            "name": "signing-in-to-aws",
+            "path": "C:\\Users\\User/.claude/skills\\signing-in-to-aws\\SKILL.md"
+        }
+    ]
+}
+
+
