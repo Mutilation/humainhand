@@ -278,3 +278,24 @@ Skill files used: `aws agent-toolkit list-installed-skills` → `aws-amplify` `S
 
 ## Cost note (Phase 4)
 Still only the Amplify Basic-plan app and backend. No S3, Lambda, domains, Bedrock or other billable services; the QR code is made in the browser. Builds this phase: 1 preview (CLI), 1 production (git push).
+
+# Phase 5 (2026-12-09): judge-ready docs, proof screenshots, polish
+
+Skill files used: `SKILL.md`; `references/backend-environments.md` (free plan: an unused backend pauses after 7 days; `backend resume`), `references/backend-available.md` (pausing/resume), `references/getting-started.md` (prerequisites: Node.js 22.12+ with a backend, AWS CLI v2 latest), `references/deployment-deploy.md`. `aws amplifygen3 backend resume help` confirmed `--app`.
+
+## Start
+- Branch **`phase-5`** from `main` at `78061d2` (the unpushed Phase 4 log commit). `aws agent-toolkit list-installed-skills` still lists **aws-amplify** for Claude Code (`~/.claude/skills/aws-amplify/SKILL.md`). AWS CLI 2.43.5, Node 24.14.
+
+## Changes
+- **README rewritten for judges:** pitch, link table (live app, sample proof, `/verify`, video and article "coming soon"), why it exists, "Try it in 60 seconds", features, how the proof works (what is and isn't hashed), any-SHA-256-tool steps, honest limits, Mermaid architecture, the `aws amplifygen3` commands the skill drove, run/deploy/seed, Basic-plan pause + `aws amplifygen3 backend resume --app humainhand`, MIT. Screenshots embedded.
+- **`docs/agent-toolkit-proof/README.md`:** explains images 01–04 (Cody captures them on his PC).
+- **`docs/screenshots/`** (7 images), captured from preview by `scripts/capture-screenshots.mjs` (headless Edge over the DevTools protocol, Node built-ins only, read-only): `landing.png` (full page), `proof-page.png` (✅ badge), `verify-pass.png` and `verify-fail.png` (a real export saved as a file and loaded through the file input; the changed copy reports "❌ Chain broken at entry #2 · content hash mismatch"), `print-qr.png` (print media emulated at A4 width: page 1 with the QR top right), `phone-landing.png` and `phone-proof.png` (390 px phone emulation).
+- **`/verify?p=<slug>`** and a "load a published proof by its link" field: builds the export with the same public views as Download JSON (`lib/publicProof.ts`, shared by both). No auth or rule changes. The page says a downloaded file is the fully independent check.
+- **Polish:** page titles via a title template and per-route `layout.tsx` metadata (`/projects` is `noindex`); the proof page sets "<song> · Proof of creative process · HumAInHand" in the browser; Open Graph + Twitter `summary_large_image` card with a static `public/og.png` (1200×630, text only, no logos); `app/icon.svg` "H" favicon replaces the default Next.js logo `favicon.ico`; removed the unused template logos in `public/` (`next.svg`, `vercel.svg`, `file.svg`, `globe.svg`, `window.svg`); friendly `app/not-found.tsx` and a clearer "proof not available" message (links home and to `/verify`); visible `:focus-visible` outline everywhere (including the file drop zone). Alt text (frame images) and badge contrast (dark green/red on light tint, icon + words) were already fine.
+- No new dependencies. No schema, RLS, grant or hash-recipe changes.
+
+## Checks
+- `npm run build` ✓, `npm run lint` ✓ clean, `npm test` 14/14.
+- `aws amplifygen3 deploy` (preview) → deployment `m6wr1josex` succeeded in 32s, "0 applied, 4 skipped" migrations, `/health` 200.
+- `node scripts/check-phase4.mjs` (read-only) on preview: 18/18. `/og.png` 200 (image/png), `/icon.svg` 200, unknown path 404 with the new page; proof page has `og:title`, `og:image`, `twitter:card`.
+- **Spec differences:** (1) the spec says each entry's hash covers "content, type, timestamp and the previous hash". The trigger hashes **content, timestamp and previous hash only**; entry type, source label, tool, note and frame links are append-only but not hashed. The README says exactly that (no recipe change). (2) Phone screenshots were made with phone emulation instead of waiting for Cody; he can replace them with real phone shots under the same names. (3) The share card on a proof link is generic ("Proof of creative process"), not per song: a per-song title would need a server-side database read for every link preview.
