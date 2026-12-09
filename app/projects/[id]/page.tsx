@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import { DownloadJson } from "@/components/DownloadJson";
 import { FrameLinks, ToolTag } from "@/components/FrameLinks";
 import { Header } from "@/components/Header";
 import { Hash } from "@/components/Hash";
@@ -102,6 +103,11 @@ function PublishControls({ project, onChange }: { project: Project; onChange: (p
               Open
             </a>
           </span>
+        </div>
+      )}
+      {project.is_public && project.public_slug && (
+        <div className="mt-3">
+          <DownloadJson slug={project.public_slug} />
         </div>
       )}
       {!project.is_public && project.public_slug && (
