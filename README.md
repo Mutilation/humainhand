@@ -49,7 +49,8 @@ For every new entry, the **database** (not the browser) sets the time and the ha
 ```
 content_hash = SHA-256(content)
 prev_hash    = previous entry's chain_hash, or 64 zeros for entry #1
-chain_hash   = SHA-256(prev_hash + content_hash + created_at)     created_at = UTC "YYYY-MM-DDTHH:MM:SS.ffffffZ"
+chain_hash   = SHA-256(prev_hash + content_hash + created_at)
+created_at   = server time in UTC, as "YYYY-MM-DDTHH:MM:SS.ffffffZ"
 ```
 
 - **Hashed:** the content, the server timestamp, and the link to the previous entry. Changing, removing or backdating any past entry breaks every `chain_hash` after it.
@@ -122,7 +123,9 @@ npm run build
 **Seed the demo project (one-time):** sign up a demo account on the target site, then:
 
 ```powershell
-$env:SEED_EMAIL = "demo@example.com"; $env:SEED_PASSWORD = "<the demo password>"   # never commit these
+# Set these in your shell only; never commit them.
+$env:SEED_EMAIL = "demo@example.com"
+$env:SEED_PASSWORD = "<the demo password>"
 node scripts/seed-ride-of-your-life.ts --env preview --dry-run
 node scripts/seed-ride-of-your-life.ts --env preview      # or --env production
 ```
