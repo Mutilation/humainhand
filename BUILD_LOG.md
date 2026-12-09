@@ -269,3 +269,12 @@ Skill files used: `aws agent-toolkit list-installed-skills` → `aws-amplify` `S
 - Throwaway user deleted: `aws amplifygen3 backend user delete --env preview --email <test email> --yes`. Its project "Phase 4 export check" (1 entry) stays in preview, **private** (append-only).
 - Headless Edge, signed out, `/p/a2bb4087f1d8`: screen shows "Download / Print PDF", "Download JSON", "Download the JSON and check it yourself." and "✅ Verified: chain intact (2 entries)"; QR hidden on screen. `--print-to-pdf`: **4 pages** (same as Phase 3). Page 1's content stream has ~2,870 vector path operations vs ~200 on the other pages (the QR modules); no PDF renderer here, so the visual look and the phone scan are Cody's checks.
 - Cost: still only the Amplify Basic plan. Builds this phase so far: 1 preview (CLI).
+- Cody checked preview in his browser (landing copy, print + QR, JSON + /verify): "preview looks good".
+
+## Production (2026-12-09, Cody said "Yes, push it")
+- `git merge --ff-only phase-4` into `main`, `npm run build` ✓, `git push origin main` (`afab108..bd36ac2`: `20404d9` + the 6 Phase 4 commits). `phase-4` itself was not pushed.
+- The push deployed production: deployment `jklv2z52f1` succeeded (`aws amplifygen3 deployment list --env production`, then `aws amplifygen3 deployment get --id jklv2z52f1 -e production --watch`; `references/core-git.md`, `references/deployment-deploy.md`). `aws amplifygen3 migration list --env production`: the same 4 migrations, nothing new.
+- Read-only checks, **nothing written to production**: `/`, `/verify`, `/projects`, `/p/8bcf353b434e` 200; `node scripts/check-phase4.mjs` (read-only part, `SITE_URL=https://humainhand.amplify.app`, `DEMO_SLUG=8bcf353b434e`) **18/18**; headless Edge screenshot of the demo shows "Download JSON", "check it yourself" and "✅ Verified: chain intact (2 entries)".
+
+## Cost note (Phase 4)
+Still only the Amplify Basic-plan app and backend. No S3, Lambda, domains, Bedrock or other billable services; the QR code is made in the browser. Builds this phase: 1 preview (CLI), 1 production (git push).
