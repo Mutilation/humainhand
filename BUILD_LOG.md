@@ -325,3 +325,10 @@ No new features; no database, hash-recipe or data changes; nothing written to pr
 
 ## Checks (preview)
 - `npm run build` ✓. `aws amplifygen3 deploy` (preview) → deployment `9xwbl94iig` succeeded in 27s, no new migrations. Read-only: `/`, `/verify`, `/p/a2bb4087f1d8`, `/og.png`, `/icon.svg` 200, unknown path 404; `node scripts/check-phase4.mjs` (read-only part) 18/18.
+
+## Production (2026-12-09, Cody said "Yes, push it")
+- `git merge --ff-only phase-6` into `main`, `npm run build` ✓, `git push origin main` (`afb4c7f..d0ff572`: `9b517fb` + the 3 Phase 6 commits). `phase-6` itself was not pushed.
+- The push deployed production: deployment `8s38q0jp8y` succeeded (`aws amplifygen3 deployment list --env production`, `aws amplifygen3 deployment get --id 8s38q0jp8y -e production --watch`). No new migrations.
+- Read-only checks, **nothing written to production**: `/`, `/verify`, `/p/8bcf353b434e` 200; `/og.png` 200 `image/png`; `/icon.svg` 200 `image/svg+xml`; unknown path 404; `node scripts/check-phase4.mjs` (read-only part) 18/18; headless Edge screenshot of the demo shows "✅ Verified: chain intact (2 entries)".
+- Cody confirmed in his own browser that the README's Mermaid architecture diagram renders on GitHub.
+- Cost (Phase 6): Basic plan only, no new AWS resources or dependencies. Builds: 1 preview (CLI), 1 production (git push).
