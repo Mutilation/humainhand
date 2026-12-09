@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import { DownloadJson } from "@/components/DownloadJson";
 import { HashTable } from "@/components/HashTable";
+import { PrintQr } from "@/components/PrintQr";
 import { ProofSummary } from "@/components/ProofSummary";
 import { SourceBadge } from "@/components/SourceBadge";
 import { Timeline, type TimelineEntry } from "@/components/Timeline";
@@ -78,12 +80,17 @@ export default function ProofPage() {
   return (
     <main className="proof mx-auto w-full max-w-4xl flex-1 px-4 py-8">
       <header className="mb-6 border-b border-black/10 pb-4 dark:border-white/15">
-        <p className="text-sm font-semibold tracking-tight">
-          <Link href="/" className="hover:underline">HumAInHand</Link>
-          <span className="opacity-50"> · Proof of creative process</span>
-        </p>
-        <h1 className="mt-1 text-3xl font-semibold break-words">{project.title}</h1>
-        <p className="mt-1 text-sm opacity-70">Project created {new Date(project.created_at).toLocaleDateString(undefined, { dateStyle: "long" })}</p>
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <p className="text-sm font-semibold tracking-tight">
+              <Link href="/" className="hover:underline">HumAInHand</Link>
+              <span className="opacity-50"> · Proof of creative process</span>
+            </p>
+            <h1 className="mt-1 text-3xl font-semibold break-words">{project.title}</h1>
+            <p className="mt-1 text-sm opacity-70">Project created {new Date(project.created_at).toLocaleDateString(undefined, { dateStyle: "long" })}</p>
+          </div>
+          <PrintQr url={shareUrl} />
+        </div>
         <div className="mt-4 flex flex-wrap items-start gap-3 print:hidden">
           <button
             type="button"
@@ -92,6 +99,7 @@ export default function ProofPage() {
           >
             Download / Print PDF
           </button>
+          <DownloadJson slug={project.public_slug} />
         </div>
       </header>
 
