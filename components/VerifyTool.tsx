@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { sha256Hex, verifyChain, type ChainResult } from "@/lib/chain";
 import { parseProofExport, toChain, type ExportEntry } from "@/lib/proofExport";
+import { loadPublicExport, slugFromInput } from "@/lib/publicProof";
 import { formatPT } from "@/lib/time";
 
 type Loaded = { title: string; proofUrl: string; entries: ExportEntry[]; result: ChainResult };
@@ -32,6 +33,35 @@ export function VerifyTool() {
       setBusy(false);
     }
   }
+
+  const [link, setLink] = useState("");
+
+  async function loadFromSite(input: string) {
+    setBusy(true);
+    setError(null);
+    setLoaded(null);
+    setMatch(null);
+    try {
+      const json = await loadPublicExport(slugFromInput(input), window.location.origin);
+      const raw = JSON.stringify(json, null, 2);
+      setText(raw);
+      setBusy(false);
+      await check(raw);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Couldn't load that proof.");
+      setBusy(false);
+    }
+  }
+
+  // /verify?p=<slug>: fetch that published proof's JSON and check it right away.
+  useEffect(() => {
+    const p = new URLSearchParams(window.location.search).get("p");
+    if (!p) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setLink(p);
+    loadFromSite(p);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function readFile(file: File | undefined) {
     if (!file) return;
@@ -104,6 +134,37 @@ export function VerifyTool() {
           >
             {busy ? "Checking…" : "Verify chain"}
           </button>
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (link.trim()) loadFromSite(link);
+            }}
+            className="mt-6 border-t border-black/10 pt-4 dark:border-white/15"
+          >
+            <label htmlFor="proof-link" className="mb-1 block text-sm font-medium">
+              …or load a published proof by its link
+            </label>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <input
+                id="proof-link"
+                value={link}
+                onChange={(e) => setLink(e.target.value)}
+                placeholder="https://humainhand.amplify.app/p/8bcf353b434e"
+                className="flex-1 rounded-md border border-black/20 bg-transparent px-3 py-2 text-sm dark:border-white/25"
+              />
+              <button
+                type="submit"
+                disabled={busy || !link.trim()}
+                className="rounded-md border border-black/20 px-4 py-2 text-sm font-medium hover:bg-black/5 disabled:opacity-50 dark:border-white/25 dark:hover:bg-white/10"
+              >
+                Load and verify
+              </button>
+            </div>
+            <p className="mt-1 text-xs opacity-70">
+              This fetches the public JSON from this site. For a fully independent check, use a downloaded file.
+            </p>
+          </form>
         </section>
       ) : (
         <section>

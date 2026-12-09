@@ -2,11 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { publicBackend } from "@/lib/backend";
-import { buildProofExport, exportFilename, type ExportEntry } from "@/lib/proofExport";
-
-const COLS =
-  "seq, entry_type, source_label, tool, content, note, frame_links, created_at, content_hash, prev_hash, chain_hash";
+import { exportFilename } from "@/lib/proofExport";
+import { loadPublicExport } from "@/lib/publicProof";
 
 /**
  * Downloads a published project's chain as JSON. Reads only through the signed-out public views
@@ -20,19 +17,12 @@ export function DownloadJson({ slug, showHint = true }: { slug: string; showHint
     setBusy(true);
     setError(null);
     try {
-      const db = publicBackend();
-      const p = await db.from("public_projects").select("public_slug, title, created_at").eq("public_slug", slug).maybeSingle();
-      if (p.error) throw new Error("Couldn't load this proof. Please try again.");
-      if (!p.data) throw new Error("This project isn't published, so there's nothing to export.");
-      const e = await db.from("public_entries").select(COLS).eq("public_slug", slug).order("seq", { ascending: true });
-      if (e.error) throw new Error("Couldn't load the entries. Please try again.");
-      const project = p.data as { public_slug: string; title: string; created_at: string };
-      const json = buildProofExport(project, e.data as ExportEntry[], window.location.origin);
+      const json = await loadPublicExport(slug, window.location.origin);
       const blob = new Blob([JSON.stringify(json, null, 2) + "\n"], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = exportFilename(project.title, project.public_slug);
+      a.download = exportFilename(json.project.title, json.project.public_slug);
       document.body.appendChild(a);
       a.click();
       a.remove();
