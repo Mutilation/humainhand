@@ -9,7 +9,7 @@ Built for the AWS **"Amplify Your Ideas"** hackathon · Category: **Personal Exp
 | **Live app** | https://humainhand.amplify.app |
 | **Sample proof** (no sign-in) | https://humainhand.amplify.app/p/8bcf353b434e |
 | **Verify a proof** | https://humainhand.amplify.app/verify |
-| **Demo video** | coming soon |
+| **Demo video** | [Watch on YouTube](https://www.youtube.com/watch?v=wi04AWVNTMU) |
 | **Builder Center article** | coming soon |
 
 ![Landing page](docs/screenshots/landing.png)

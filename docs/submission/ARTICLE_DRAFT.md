@@ -65,7 +65,7 @@ HumAInHand runs on the Amplify **Basic plan at $0 a month**. Read-only usage on 
 - Sample proof: https://humainhand.amplify.app/p/8bcf353b434e
 - Code (MIT): https://github.com/Mutilation/humainhand
 - Agent Toolkit proof: https://github.com/Mutilation/humainhand/tree/main/docs/agent-toolkit-proof
-- Demo video: [CODY: video URL]
+- Demo video: https://www.youtube.com/watch?v=wi04AWVNTMU
 
 HumAInHand is a tamper-evident record of what was logged and when. It doesn't by itself prove who wrote the content.
 
